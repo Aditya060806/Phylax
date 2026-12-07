@@ -1,0 +1,131 @@
+--- baseline/tests/test_evaluation.py
++++ current/tests/test_evaluation.py
+@@ -274,3 +274,128 @@
+     assert not np.isnan(sh4["phylax"][1])
+     assert not np.isnan(sh4["raw"][1])
+ 
++
++# (10) fold pruning: every fold's chip-leak pruner is fitted on that fold's
++# training benign only, so it never sees the held-out chip or any test row
++def _spy_pruner(fits):
++    """A ChipLeakPruner that records (chip set, X.shape) for every fit."""
++    class SpyPruner(ChipLeakPruner):
++        def fit(self, X, chips, *, seed=1337):
++            fits.append((set(np.asarray(chips).tolist()), X.shape))
++            return super().fit(X, chips, seed=seed)
++    return SpyPruner
++
++
++def test_fold_pruning_never_sees_test_rows(monkeypatch):
++    fits = []
++    monkeypatch.setattr(evaluation, "ChipLeakPruner", _spy_pruner(fits))
++    rows, Xp, Xr = _tiny_benign([(f"p{i}", "static") for i in range(10)])
++    Xp_pos, _, pos = evaluation.synthetic_self_test_set(Xp, Xr, rows, TINY, seed=1337)
++    all_rows = list(rows) + pos
++    X = sparse.vstack([Xp, Xp_pos]).tocsr()[:, evaluation._cols_for(TINY, evaluation.LEAD)]
++    y, chips, groups = evaluation._arrays(all_rows)[:3]
++    folds = evaluation.loao_folds(chips)
++    log = []
++    evaluation._pool_folds(X, folds, y, chips, groups, cfg=TINY, seed=1337, n_est=30,
++                           prune=True, dropped=log)
++    assert len(fits) == len(folds)
++    assert len(log) == len(folds)
++    for (fit_chips, shape), (tr, te) in zip(fits, folds):
++        assert fit_chips == set(chips[tr][y[tr] == 0].tolist())
++        assert fit_chips.isdisjoint(set(chips[te].tolist()))
++        assert shape == (len(tr[y[tr] == 0]), X.shape[1])  # the fold's training benign, nothing else
++        assert len(tr[y[tr] == 0]) < len(tr)                # malware in training, kept out of the fit
++
++
++# (11) static-only compares static malware with static benign only
++def test_static_only_uses_static_rows_on_both_sides():
++    y, chips, groups, families, packed, linkage, collected = _builder_arrays()
++    folds = evaluation.static_only_folds(y, groups, linkage, 1337)
++    assert folds
++    for tr, te in folds:
++        rows = np.concatenate([tr, te])
++        assert set(linkage[rows].tolist()) == {"static"}
++        assert set(y[rows].tolist()) == {0, 1}
++
++
++# (12) held-out-family keeps a near-copy group that mixes families on one side
++def test_held_out_family_keeps_mixed_family_groups_on_one_side():
++    y, chips, groups, families, packed, linkage, collected = _builder_arrays()
++    groups[14] = groups[15] = "mix"
++    assert families[14] != families[15]
++    folds = evaluation.held_out_family_folds(y, groups, families, 1337)
++    assert folds
++    for tr, te in folds:
++        assert set(groups[tr].tolist()).isdisjoint(set(groups[te].tolist()))
++
++
++def _sh4_fixture():
++    """Core chips + sh4 (never-seen), each with 6 benign programs, plus
++    synthetic positives; the pruner is fitted on core benign (as in (9))."""
++    rows, Xp, Xr = _tiny_benign([(f"p{i}", "static") for i in range(6)], ARCHS + ["sh4"])
++    Xp_pos, Xr_pos, pos = evaluation.synthetic_self_test_set(Xp, Xr, rows, TINY, seed=1337)
++    full_rows = list(rows) + pos
++    Xp_full = sparse.vstack([Xp, Xp_pos]).tocsr()
++    Xr_full = sparse.vstack([Xr, Xr_pos]).tocsr()
++    y, chips, _ = evaluation._arrays(full_rows)[:3]
++    core = list(evaluation.CORE_CHIPS)
++    chosen_cols = evaluation._cols_for(TINY, evaluation.LEAD)
++    core_benign = np.flatnonzero((y == 0) & np.isin(chips, core))
++    pruner = ChipLeakPruner().fit(Xp_full[core_benign][:, chosen_cols], chips[core_benign], seed=1337)
++    return rows, full_rows, Xp_full, Xr_full, core, chosen_cols, pruner
++
++
++# (13) the never-seen test reports AUROC and 95% CIs next to detection
++def test_never_seen_reports_auroc_and_cis():
++    rows, full_rows, Xp_full, Xr_full, core, chosen_cols, pruner = _sh4_fixture()
++    recs = evaluation._never_seen(full_rows, Xp_full, Xr_full, core, chosen_cols,
++                                  pruner, TINY, 1337, 30, n_boot=200)
++    sh4 = next(r for r in recs if r["chip"] == "sh4")
++    for name in ("phylax", "raw"):
++        a, (lo, hi) = sh4[f"{name}_auroc"]
++        assert 0.0 <= a <= 1.0
++        assert lo <= a <= hi
++        dlo, dhi = sh4[f"{name}_ci"]
++        assert 0.0 <= dlo <= dhi <= 1.0
++    text = "\n".join(evaluation._report(rows, TINY, False, evaluation.LEAD, 0, [], [],
++                                        0.5, {}, float("nan"), float("nan"), [], [],
++                                        never_seen=recs))
++    assert "PHYLAX AUROC [95% CI]" in text
++    assert "| sh4 | 6 | 6 |" in text
++
++
++# (14) REAL mode end to end: malware rows (not synthetic-sourced) give a report
++# without the SELF-TEST banner and with every test, the never-seen table and
++# per-fold pruning in the model card
++def test_run_harness_real_mode_reports_every_test(tmp_path, monkeypatch):
++    import dataclasses
++    fits = []
++    monkeypatch.setattr(evaluation, "ChipLeakPruner", _spy_pruner(fits))
++    rows, Xp, Xr = _tiny_benign([(f"p{i}", "static") for i in range(10)], ARCHS + ["sh4"])
++    Xp_pos, Xr_pos, pos = evaluation.synthetic_self_test_set(Xp, Xr, rows, TINY, seed=1337)
++    real = []
++    for i, r in enumerate(pos):
++        # rows 4k and 4k+1 (one of each family) share one near-copy group
++        pkg = f"mb-pair-{i // 4:03d}" if i % 4 < 2 else f"mb-solo-{i:04d}"
++        real.append(dataclasses.replace(r, sha256=f"mal-{i:04d}", source="malwarebazaar",
++                                        approval_ref="test", package=pkg))
++    out = tmp_path / "eval.md"
++    summary = evaluation.run_harness(list(rows) + real, sparse.vstack([Xp, Xp_pos]).tocsr(),
++                                     sparse.vstack([Xr, Xr_pos]).tocsr(), cfg=TINY, out_path=out,
++                                     seed=1337, n_estimators=30, n_boot=100)
++    text = out.read_text(encoding="utf-8")
++    assert "SELF-TEST" not in text
++    assert "SELF-TEST" not in summary
++    for token in ["## LOAO", "## leave-one-ISA-family-out", "## static-only", "## held-out-family",
++                  "## train-old/test-new", "## packed-vs-unpacked", "## random-labels",
++                  "## Never-seen chips", "## Calibration", "## chip-blindness", "## Example reasons",
++                  "PHYLAX AUROC [95% CI]", "| sh4 |", "fitted inside every fold"]:
++        assert token in text, token
++    # every pruner fit sees the lead-block columns only: the raw-bytes baseline is never pruned
++    lead = len(evaluation._cols_for(TINY, evaluation.LEAD))
++    assert len(fits) > 1
++    assert all(shape[1] == lead for _, shape in fits)
++    assert Xr.shape[1] != lead
++    # the console summary keeps the per-fold range apart from the all-core pruner's count
++    assert "per fold in the fold tests (LOAO included), pruned on each fold's training benign" in summary
++    assert "by the pruner fitted on all core-chip benign (never-seen, chip-blindness, examples)" in summary

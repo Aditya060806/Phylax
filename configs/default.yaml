@@ -1,0 +1,18 @@
+# PHYLAX default configuration
+seed: 1337
+paths:
+  quarantine: quarantine        # read-only copies of every scanned file
+  cache: .cache                 # lifted P-code / feature cache keyed by sha256
+  manifest: data/manifest.csv   # sha256, path, arch, label, source
+  reports: reports
+lift:
+  max_instructions: 400000      # cap per file, keeps scans fast
+features:
+  ngram_orders: [1, 2, 3]
+  pcode_hash_dim: 65536
+  string_hash_dim: 4096
+  raw_hash_dim: 4096             # baseline only
+model:
+  n_estimators: 300
+  max_depth: 6
+  learning_rate: 0.05

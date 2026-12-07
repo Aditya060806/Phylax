@@ -1,0 +1,30 @@
+[ok]   both manifest backups present
+[ok]   bazaar_elf.first-import.bak kept (528 files)
+[ok]   manifest header equals the pre-malware backup header
+[ok]   backup holds exactly 486 benign rows
+[ok]   benign lines byte-identical to the backup, same order
+[ok]   benign rows identical as dicts by sha256
+[ok]   manifest labels {'benign': 486, 'malicious': 516}
+[ok]   provenance: 479 rows, all ok
+[ok]   provenance: every approval_ref is the user's wording
+[ok]   479 ZIPs present (479)
+[ok]   import_log.csv: one row per provenance sample
+[ok]   import_log.csv sorted by sha256
+[ok]   every malicious row carries the exact approval wording
+[ok]   every malicious row: source malwarebazaar
+[ok]   every malicious row: collected 2026-12-06
+[ok]   every malicious row: package mb-gNNN
+[ok]   malicious metadata = provenance/log of the original (0 differ)
+[ok]   malicious files present with matching sha256 (0 missing, 0 mismatched)
+[ok]   locked files == malicious row paths (516 files)
+[ok]   no duplicate sha256 in the manifest
+[ok]   no package holds both labels
+[ok]   manifest.csv identical to the pre-iteration-2 snapshot
+[ok]   label_qa.csv identical to the pre-iteration-2 snapshot
+[ok]   import_log.csv identical to the pre-iteration-2 snapshot
+[ok]   486 benign .npz hashes unchanged (0 changed/missing)
+       .npz in cache: 486; not in the benign list: 0
+[ok]   the listed .npz are exactly the benign rows
+       malicious rows with a cached .npz: 0 of 516 (build not run yet)
+
+PROBLEMS: 0

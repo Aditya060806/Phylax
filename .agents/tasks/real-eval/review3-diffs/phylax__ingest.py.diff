@@ -1,0 +1,31 @@
+--- baseline/phylax/ingest.py
++++ current/phylax/ingest.py
+@@ -39,6 +39,19 @@
+     return hashlib.sha256(data).hexdigest()
+ 
+ 
++def parse_elf(raw: bytes) -> lief.ELF.Binary | None:
++    """Parse ELF bytes with LIEF; None when they are not a parseable ELF.
++
++    LIEF 1.0 accepts the bytes object itself and copies it, so the Binary does not
++    depend on the caller's buffer. The older list(raw) form built a Python list of
++    about 8 bytes per file byte (267 MB for a 33 MB sample), and converting that
++    list failed once with "bad cast" while memory was short. On complete files the
++    two forms parse the same; on a file shorter than a segment's p_filesz, the bytes
++    form reports the bytes present as that segment's size (the list form reported
++    p_filesz)."""
++    return lief.ELF.parse(raw)
++
++
+ def quarantine(raw: bytes, sha: str, qdir: str | os.PathLike) -> Path:
+     """Store a read-only copy as <sha256>.bin.locked. Never executable."""
+     qdir = Path(qdir)
+@@ -54,7 +67,7 @@
+     path = Path(path)
+     raw = path.read_bytes()
+     sha = sha256_bytes(raw)
+-    binary = lief.ELF.parse(list(raw))
++    binary = parse_elf(raw)
+     if binary is None:
+         raise ValueError(f"{path.name}: not a parseable ELF file")
+     spec = detect(binary)

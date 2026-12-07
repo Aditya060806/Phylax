@@ -1,0 +1,10 @@
+........................................................................ [ 78%]
+....................                                                     [100%]
+============================== warnings summary ===============================
+tests/test_evaluation.py::test_random_labels_auroc_ci_includes_half
+tests/test_evaluation.py::test_random_labels_auroc_ci_includes_half
+  d:\Endeavors\Coding\Projects\Phylax\.venv\Lib\site-packages\sklearn\model_selection\_split.py:812: UserWarning: The least populated class in y has only 4 members, which is less than n_splits=5.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+92 passed, 2 warnings in 94.06s (0:01:34)

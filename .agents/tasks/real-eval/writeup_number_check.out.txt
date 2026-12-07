@@ -1,0 +1,9 @@
+393 distinct numbers in week4_results.md; 8 not found verbatim in the sources:
+  line 24: 82.7%
+  line 25: 46.2%
+  line 29: 38.8%
+  line 37: 100%
+  line 131: 85%
+  line 362: 68.8%
+  line 426: 2,299
+  line 544: 26%

@@ -1,0 +1,36 @@
+486 benign manifest rows
+fingerprints: 1006 distinct files (486 benign, 520 malware from 527 locked files)
+  fingerprints 100/1006: {'equal': 96, 'differ': 4}
+  fingerprints 200/1006: {'equal': 190, 'differ': 10}
+  fingerprints 300/1006: {'equal': 288, 'differ': 12}
+  fingerprints 400/1006: {'equal': 382, 'differ': 18}
+  fingerprints 500/1006: {'equal': 481, 'differ': 19}
+  fingerprints 600/1006: {'equal': 580, 'differ': 20}
+  fingerprints 700/1006: {'equal': 675, 'differ': 25}
+  fingerprints 800/1006: {'equal': 773, 'differ': 27}
+  fingerprints 900/1006: {'equal': 871, 'differ': 29}
+  fingerprints 1000/1006: {'equal': 970, 'differ': 30}
+  fingerprints 1006/1006: {'equal': 976, 'differ': 30}
+  features 25/486
+  features 50/486
+  features 75/486
+  features 100/486
+  features 125/486
+  features 150/486
+  features 175/486
+  features 200/486
+  features 225/486
+  features 250/486
+  features 275/486
+  features 300/486
+  features 325/486
+  features 350/486
+  features 375/486
+  features 400/486
+  features 425/486
+  features 450/486
+  features 475/486
+  features 486/486
+features: 486/486 identical, 0 mismatched, 0 extraction errors (2016 s)
+cache hashes: 486/486 unchanged
+FAILED: 30 fingerprint difference(s) where both methods parsed

@@ -1,0 +1,11 @@
+--- baseline/scripts/fetch_exotic_static.py
++++ current/scripts/fetch_exotic_static.py
+@@ -126,7 +126,7 @@
+     import lief
+ 
+     lief.logging.disable()
+-    bin_ = lief.ELF.parse(list(b))
++    bin_ = lief.ELF.parse(bytes(b))
+     return bin_ is not None and not bin_.has_interpreter and bin_.header.file_type in (
+         lief.ELF.Header.FILE_TYPE.EXEC, lief.ELF.Header.FILE_TYPE.DYN)
+ 

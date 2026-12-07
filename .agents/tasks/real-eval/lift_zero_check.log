@@ -1,0 +1,4 @@
+rows with lift stats: 1002 of 1002
+rows lifting 0 instructions: 9 {'malicious': 9}
+  by (label, family, packed): [(('malicious', 'mirai', 'upx-tampered'), 1), (('malicious', 'mozi', 'upx-tampered'), 8)]
+  by chip: [('mips', 8), ('mipsel', 1)]

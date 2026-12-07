@@ -1,0 +1,482 @@
+[
+  {
+    "path": "samples/malicious/bazaar_elf/mipsel/mb-gafgyt-g008__073f557c471315d9828ec048ac35b09281dcce2f14bae60ffe130d1cbd83dc2f.bin.locked",
+    "size": 194624,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[2] cols [4]: [921532] != [194624] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mips/mb-mozi-g000__1027ce1539f0b5c684411f8400c3ac48a40a4afb5f2cac7390b9b1b9e2a5f670.bin.locked",
+    "size": 56160,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [135410] != [56160] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mips/mb-mozi-g001__124089b38eefc443b46fe302f769324db5a19a6e882739eece2b9505aa7e5edc.bin.locked",
+    "size": 11265,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [135410] != [11265] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mipsel/mb-mirai-g018__154466006bb6ce52814789790a0385330431f5daa49274a58234c50a49ab0672.bin.locked",
+    "size": 59136,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [137110] != [59136] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/arm/mb-mozi-g002__20ca5ffe941615856b06a748e882374567d8ad8f23450bd773b1440fff5866cf.bin.locked",
+    "size": 4824,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[1] cols [4]: [263848] != [4824] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mips/mb-mozi-g003__2458d6a12fe1cb9ba44564990205fe0ef4d25438b76efcef06d04af53505e6cc.bin.locked",
+    "size": 50400,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [135106] != [50400] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mipsel/mb-mozi-g004__25316823b17af6c88157412f46b776033a39123af4bb42f720ba6ad564024a8e.bin.locked",
+    "size": 43956,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [137110] != [43956] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mips/mb-mozi-g005__256c7b398db7372dcf6aa4de1619515df0c7caab9b87bd1695192aa10e4b87e0.bin.locked",
+    "size": 38880,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [135106] != [38880] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mipsel/mb-mozi-g006__29a5bdb7206c24cfa030dbb8d47e3df3a340b7ba030ea78511a032560b46f004.bin.locked",
+    "size": 130304,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [137110] != [130304] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mips/mb-mirai-g032__2b5950851cbfdee381725279cb0648965bf985055aeb75af64d3d86315575c6f.bin.locked",
+    "size": 15168,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [93915] != [15168] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/arm/mb-mozi-g007__3e7881a77ee961c0acd2890df0bc6bca17ad023f7f9aec214c8d8bbfff6445bd.bin.locked",
+    "size": 2896,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[1] cols [4]: [263848] != [2896] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mipsel/mb-gafgyt-g047__40579e327cc3dac7642deed064e4ae19e97d4dad2a7654c95471eb6c9c2c3ca1.bin.locked",
+    "size": 346072,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[2] cols [4]: [917428] != [346072] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mipsel/mb-mirai-g051__5046e2712ded7c39f78fc52dba5388ff7aa436783e39ecd59cd270ef763c3d16.bin.locked",
+    "size": 1024,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [1600] != [1024] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/arm/mb-mozi-g008__56711e2804f3bd92bad37f8502490e4b4ddcdbb02273d452b6ea4ac3f0e683ef.bin.locked",
+    "size": 24616,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[1] cols [4]: [263848] != [24616] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/arm/mb-mozi-g009__56dfc64eb4e5bb8ffe9c0da069842dc67559c3eda8f59a6dd7cd3c44bdee7950.bin.locked",
+    "size": 7040,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[1] cols [4]: [263848] != [7040] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mips/mb-mozi-g010__573cfbdfcf2196cd3c86a3cffd46befe088948b144f0e97abda0672d685c9a08.bin.locked",
+    "size": 99936,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [132514] != [99936] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mipsel/mb-mozi-g011__5df7f0a214a5c0519db0bc7e54f7dc2f797b5674553da514d18f07ec00dbd4ed.bin.locked",
+    "size": 26280,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [137110] != [26280] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mips/mb-mozi-g012__5e010211d9915962ff8404f66a988c6af9198dcf8eaf5eae4d4389fb26b5cc2f.bin.locked",
+    "size": 22068,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [135410] != [22068] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mips/mb-mozi-g013__7c9c63eb35645ffb1c59270b1325472c6cb514c0793a5a296e5c1225230166f4.bin.locked",
+    "size": 112320,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [135106] != [112320] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mipsel/mb-gafgyt-g090__7f3a609f23996c9bd29bbb69a19904200f7c5179ae48f852705997e698c5f674.bin.locked",
+    "size": 664601,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[2] cols [4]: [921532] != [664601] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/arm/mb-mozi-g015__9a62b12a0a0b97cebf7ed4599039ba76bc302dfe35a0b62fb1d52e314cbadf98.bin.locked",
+    "size": 65872,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[1] cols [4]: [263848] != [65872] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mipsel/mb-mirai-g099__9d1116a8f9f5da83a1b7880c724a48400d4efa1c544fe2912cfdc8c5c7666a75.bin.locked",
+    "size": 1280,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [1600] != [1280] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mipsel/mb-gafgyt-g008__a16da87ab840f692b48909a9664700965e0309b2830952e3e58b361eafc83c7c.bin.locked",
+    "size": 246875,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[2] cols [4]: [921532] != [246875] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/arm/mb-mozi-g016__a1ee4cd886ed4b3c4526d58fcf960078f5bf3f3294b46adbf33524ef127ecea0.bin.locked",
+    "size": 40656,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[1] cols [4]: [263848] != [40656] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mips/mb-mozi-g017__ac570d51b9e147e061ab63f3510a7714f12f3001b57038b33fd3e15a13e355e8.bin.locked",
+    "size": 52744,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [132514] != [52744] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mips/mb-mozi-g018__b359c456029a6421316199314990a9278d213ec7cac1100c3f0c614c15afcb7b.bin.locked",
+    "size": 15928,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [135410] != [15928] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mipsel/mb-mozi-g019__be110eb4352dec647d7075d975a7d0704b0a48687b55f5ed585dba63ef46b7b2.bin.locked",
+    "size": 96228,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [137110] != [96228] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mipsel/mb-mozi-g021__db9d54bcb0fea54f8f62993744adc76440f424c1450b9f3f49a5e7bb0799b314.bin.locked",
+    "size": 16060,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[0] cols [4]: [137110] != [16060] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mipsel/mb-gafgyt-g090__ddc71ac4966e994eadb217eb02daf898919668fcb5198f8b481fc2d64848827a.bin.locked",
+    "size": 572568,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[2] cols [4]: [921532] != [572568] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  },
+  {
+    "path": "samples/malicious/bazaar_elf/mipsel/mb-gafgyt-g156__fc9e05fd74ed4ebe1ed7c80f12d320b7404dc0a1494190fe17413b1d6a20d178.bin.locked",
+    "size": 306405,
+    "fields": {
+      "segments": {
+        "verdict": "parse change",
+        "old_stable": true,
+        "new_stable": true,
+        "old_vs_new": [
+          "[2] cols [4]: [620164] != [306405] (entry ['TYPE.LOAD', 'FLAGS.X|R'])"
+        ],
+        "old_run_to_run": [],
+        "new_run_to_run": []
+      }
+    }
+  }
+]

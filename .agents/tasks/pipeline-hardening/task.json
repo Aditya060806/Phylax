@@ -1,0 +1,7 @@
+{
+  "task_id": "task-pipeline-hardening",
+  "task_description": "Harden the PHYLAX malware pipeline and evaluation harness so its cross-architecture results are scientifically honest and hard for judges to attack. Six verified fixes (problem 4 already done): (1) make train-old/test-new a family-stratified time split instead of a global-median split that is confounded with family; (2) state the never-seen-chip false-alarm limitation explicitly in the report; (3) add an unpack-then-scan path for packed input (scripts/ wrapper; decompression outside the package); (5) move decompression scratch from %TEMP% into a gitignored project-internal dir with guaranteed cleanup; (6) add a bytes-only family-signature verifier (Mirai/Gafgyt/Mozi/Tsunami) wired into import as label-QA, not a model feature; (7) group near-copies on UNPACKED bytes at import. No feature-extraction changes, FEATURE_VERSION stays v8, the 462-file v8 cache stays valid, phylax/ never spawns a process, nothing downloads or runs a sample.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}

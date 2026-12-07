@@ -1,0 +1,7 @@
+{
+  "task_id": "task-real-eval",
+  "task_description": "Turn the 479 downloaded MalwareBazaar samples into PHYLAX's first REAL evaluation, correctly and reproducibly. FEAT-001 fixes evaluation-harness defects against the user's evaluation rules (per-fold chip-leak pruning, static-only on static rows, group-aware held-out-family, never-seen AUROC + 95% CIs, complete build-failure listing). FEAT-002 fixes the real-data import/ingest path (parse ELF from bytes, static-PIE accepted as programs, reproducible and idempotent import with cross-family near-copy groups and a per-sample log), proves the parse change leaves the 486 cached benign features identical, and regenerates the malicious manifest rows with the repo's import code. The feature build, the single `phylax eval` run and the write-up follow as later workflow steps (see plan.md items 14a, 14b, 15).",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}

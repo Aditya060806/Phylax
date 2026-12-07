@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.egg-info/
+.cache/
+quarantine/
+samples/benign_bin/
+samples/malware/
+samples/malicious/
+*.locked
+node_modules/
+web/dist/
+samples/benign/
+.downloads/
+tools/
+data/bazaar/
+.scratch/
+.pytest_cache/
+# Local Claude Code settings: may hold allow-listed commands that contain secrets.
+.claude/settings.local.json
+# Feature caches extracted from the samples (malware included). Rebuild with `phylax build`.
+*.npz

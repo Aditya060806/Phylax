@@ -1,0 +1,36 @@
+packed manifest rows: 156 ({('benign', 'upx'): 77, ('malicious', 'upx'): 45, ('malicious', 'upx-tampered'): 34})
+
+benign: 77 packed rows
+  '$Id: UPX <v>' found in 77; versions {'5.31': 77}
+  no '$Id: UPX' string: 0 (by packer {})
+  copyright years {'1996-2026': 77}
+  UPX banner present in 77
+
+malicious: 79 packed rows
+  '$Id: UPX <v>' found in 45; versions {'3.91': 1, '3.94': 12, '3.95': 2, '3.96': 3, '4.22': 14, '4.24': 5, '5.02': 8}
+  no '$Id: UPX' string: 34 (by packer {'upx-tampered': 33, 'upx': 1})
+  copyright years {'1996-2013': 1, '1996-2017': 12, '1996-2018': 2, '1996-2020': 3, '1996-2024': 19, '1996-2025': 8}
+  UPX banner present in 45
+
+example $Id lines:
+  benign    5.31: $Id: UPX 5.31 Copyright (C) 1996-2026 the UPX Team. All Rights Reserved. $
+  malicious 3.91: $Id: UPX 3.91 Copyright (C) 1996-2013 the UPX Team. All Rights Reserved. $
+  malicious 3.94: $Id: UPX 3.94 Copyright (C) 1996-2017 the UPX Team. All Rights Reserved. $
+  malicious 3.95: $Id: UPX 3.95 Copyright (C) 1996-2018 the UPX Team. All Rights Reserved. $
+  malicious 3.96: $Id: UPX 3.96 Copyright (C) 1996-2020 the UPX Team. All Rights Reserved. $
+  malicious 4.22: $Id: UPX 4.22 Copyright (C) 1996-2024 the UPX Team. All Rights Reserved. $
+  malicious 4.24: $Id: UPX 4.24 Copyright (C) 1996-2024 the UPX Team. All Rights Reserved. $
+  malicious 5.02: $Id: UPX 5.02 Copyright (C) 1996-2025 the UPX Team. All Rights Reserved. $
+
+string tokens the feature code would take from the UPX 5.31 line (same _TOKEN regex, after the ARCH_WORDS filter):
+  arch-word filter drops the whole string: False
+  tokens: ['upx', '5.31', 'copyright', '1996-2026', 'the', 'upx', 'team.', 'all', 'rights', 'reserved.']
+  banner tokens: ['this', 'file', 'packed', 'with', 'the', 'upx', 'executable', 'packer']
+
+cached PHYLAX rows (.cache\features\v8): rows whose string-token column for the token is non-zero
+  '5.31' (column 67806): packed benign (upx-selfpacked) 54/77; other benign 64/409; packed malware originals 15/79; other malware rows 32/437
+  '1996-2026' (column 65860): packed benign (upx-selfpacked) 61/77; other benign 157/409; packed malware originals 16/79; other malware rows 64/437
+  '1996-2025' (column 65930): packed benign (upx-selfpacked) 35/77; other benign 172/409; packed malware originals 12/79; other malware rows 238/437
+  'upx' (column 69578): packed benign (upx-selfpacked) 77/77; other benign 228/409; packed malware originals 66/79; other malware rows 349/437
+  'packer' (column 66602): packed benign (upx-selfpacked) 52/77; other benign 43/409; packed malware originals 10/79; other malware rows 42/437
+

@@ -1,0 +1,16 @@
+[eval] block ablation (reported only; blocks are pre-registered)
+[eval] chip-leak pruning: fitted inside every fold on its training benign; one pruner fitted on all core benign for never-seen, chip-blindness and examples
+[eval] test 1/7: LOAO
+[eval] test 1b: leave-one-ISA-family-out
+[eval] test 2/7: static-only
+[eval] test 3/7: held-out-family
+[eval] test 4/7: train-old/test-new
+[eval] test 5/7: packed-vs-unpacked
+[eval] test 6/7: random-labels
+[eval] never-seen chips (trained on core chips only)
+[eval] test 7/7: chip-blindness probe
+[eval] calibration + example reasons
+[eval] writing report
+Report written to D:\Endeavors\Coding\Projects\Phylax\reports\eval.md
+Chosen blocks: sys + str_dense + str_tokens; chip-leak columns dropped: 1 to 79 per fold in the fold tests (LOAO included), pruned on each fold's training benign; 1 by the pruner fitted on all core-chip benign (never-seen, chip-blindness, examples)
+LOAO detection@1%FPR = 0.827 [0.736, 0.919], AUROC = 0.989 [0.984, 0.994]

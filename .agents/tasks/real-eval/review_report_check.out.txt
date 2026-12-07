@@ -1,0 +1,60 @@
+rows 1002 benign 486 malicious 516
+
+## benign by chip x source (linkage, packed)
+aarch64 66 {'openwrt-23.05.5': 44, 'debian-static': 5, 'upx-selfpacked': 11, 'zig-musl-opensource': 4, 'zig-musl-selfbuilt': 2} {'dynamic': 44, 'static': 22} {'none': 55, 'upx': 11}
+arm 66 {'openwrt-23.05.5': 44, 'debian-static': 5, 'upx-selfpacked': 11, 'zig-musl-opensource': 4, 'zig-musl-selfbuilt': 2} {'dynamic': 44, 'static': 22} {'none': 55, 'upx': 11}
+m68k 8 {'debian-ports-unstable': 8} {'static': 8} {'none': 8}
+mips 66 {'openwrt-23.05.5': 44, 'debian-static': 5, 'upx-selfpacked': 11, 'zig-musl-opensource': 4, 'zig-musl-selfbuilt': 2} {'dynamic': 44, 'static': 22} {'none': 55, 'upx': 11}
+mipsel 66 {'openwrt-23.05.5': 44, 'debian-static': 5, 'upx-selfpacked': 11, 'zig-musl-opensource': 4, 'zig-musl-selfbuilt': 2} {'dynamic': 44, 'static': 22} {'none': 55, 'upx': 11}
+ppc 66 {'openwrt-23.05.5': 44, 'debian-static': 5, 'upx-selfpacked': 11, 'zig-musl-opensource': 4, 'zig-musl-selfbuilt': 2} {'dynamic': 44, 'static': 22} {'none': 55, 'upx': 11}
+sh4 8 {'debian-ports-unstable': 8} {'static': 8} {'none': 8}
+sparc 8 {'debian-wheezy': 8} {'static': 8} {'none': 8}
+x86 66 {'openwrt-23.05.5': 44, 'debian-static': 5, 'upx-selfpacked': 11, 'zig-musl-opensource': 4, 'zig-musl-selfbuilt': 2} {'dynamic': 44, 'static': 22} {'none': 55, 'upx': 11}
+x86_64 66 {'openwrt-23.05.5': 44, 'debian-static': 5, 'upx-selfpacked': 11, 'zig-musl-opensource': 4, 'zig-musl-selfbuilt': 2} {'dynamic': 44, 'static': 22} {'none': 55, 'upx': 11}
+core benign 462 packages 61 dynamic 308 static 154
+
+## never-seen benign programs (KB = 1024 B)
+sh4 [('gpgv-static__gpgv-static', 2267), ('zsh-static__zsh-static', 1834), ('bash-static__bash-static', 1755), ('busybox-static__busybox', 1610), ('e2fsck-static__e2fsck.static', 1495), ('cdebootstrap-static__cdebootstrap-static', 916), ('sash__sash', 841), ('klibc-utils__gunzip', 66)]
+   >= 700 KB: 7
+m68k [('gpgv-static__gpgv-static', 2299), ('zsh-static__zsh-static', 2002), ('bash-static__bash-static', 1930), ('busybox-static__busybox', 1691), ('e2fsck-static__e2fsck.static', 1592), ('cdebootstrap-static__cdebootstrap-static', 989), ('sash__sash', 859), ('klibc-utils__gunzip', 34)]
+   >= 700 KB: 7
+sparc [('zsh-static__zsh4-static', 1786), ('busybox-static__busybox', 1630), ('bash-static__bash-static', 1558), ('e2fsck-static__e2fsck.static', 1042), ('cdebootstrap-static__cdebootstrap-static', 761), ('sash__sash', 749), ('klibc-utils__kinit', 81), ('klibc-utils__gunzip', 34)]
+   >= 700 KB: 6
+
+## ELF type DYN with linkage static
+benign 0 core 0 {}
+malicious 31 core 29 {'aarch64': 12, 'arm': 3, 'm68k': 2, 'mips': 2, 'mipsel': 2, 'ppc': 4, 'x86': 4, 'x86_64': 2}
+
+## dynamic malicious by family {'gafgyt': 5, 'tsunami': 26, 'mirai': 14}
+
+## groups
+packages spanning two chips (malicious): []
+packages spanning two chips (benign): 52
+packages holding both labels: []
+mb-g043 rows in manifest order: [('arm', 'mirai', '2026-03-05'), ('arm', 'mirai', '2026-03-05'), ('arm', 'tsunami', '2024-08-21'), ('arm', 'gafgyt', '2026-05-18'), ('arm', 'tsunami', '2022-01-18')]
+
+## chip moves (wanted chip_hint -> import_log chip), imported only
+29 {('mips', 'mipsel'): 19, ('x86', 'arm'): 1, ('x86', 'x86_64'): 6, ('mips', 'arm'): 1, ('aarch64', 'x86_64'): 1, ('arm', 'mips'): 1}
+excluded: (reason, family, chip_hint): {('unsupported architecture: ARCH.SPARCV9 (64-bit)', 'mirai', 'sparc'): 2, ('unsupported architecture: ARCH.PPC64 (64-bit)', 'mirai', 'ppc'): 6, ('relocatable object (ELF type REL), not a program', 'tsunami', 'mips'): 3, ('unsupported architecture: ARCH.PPC64 (64-bit)', 'tsunami', 'ppc'): 2, ('relocatable object (ELF type REL), not a program', 'tsunami', 'mipsel'): 1, ('unsupported architecture: ARCH.SPARCV9 (64-bit)', 'tsunami', 'sparc'): 1}
+tsunami signatures (imported): {'Tsunami': 83, 'Kaiten': 2}
+signatures (imported, all): {('gafgyt', 'Gafgyt'): 184, ('mirai', 'Mirai'): 173, ('tsunami', 'Tsunami'): 83, ('mozi', 'Mozi'): 22, ('tsunami', 'Kaiten'): 2}
+
+## first_seen (imported originals)
+mirai 173 2022-02-21 2026-12-05 2026: 166
+gafgyt 184 2024-09-22 2026-12-03 2026: 179
+mozi 22 2025-09-18 2026-10-03 2026: 20
+tsunami 85 2021-02-23 2026-12-03 2026: 30
+
+## label QA (current) 464
+mirai 173 {'ok': 60, 'mismatch': 39, 'unclear': 74} {'mirai': 60, 'gafgyt': 34, '(unclear)': 74, 'mozi': 5}
+gafgyt 184 {'ok': 90, 'unclear': 81, 'mismatch': 13} {'gafgyt': 90, '(unclear)': 81, 'mirai': 13}
+mozi 22 {'unclear': 22} {'(unclear)': 22}
+tsunami 85 {'unclear': 4, 'mismatch': 45, 'ok': 36} {'(unclear)': 4, 'gafgyt': 45, 'tsunami': 36}
+first-import label QA rows 468 {'ok': 190, 'unclear': 181, 'mismatch': 97}
+first-import QA of the 4 REL: [('74a07162be0c', 'ok', 'tsunami'), ('965d13e8fedd', 'ok', 'tsunami'), ('a08e44f25281', 'ok', 'tsunami'), ('d82ac9edd4ab', 'ok', 'tsunami')]
+first-import tsunami ok: 40
+
+## never-seen malware 72 median KB 119 packed {'none': 72}
+
+## malicious collected {'2026-12-06': 516}
+malicious approval_ref {'self-sourced from MalwareBazaar, approved by Aditya Pandey, 2026-12-06': 516}

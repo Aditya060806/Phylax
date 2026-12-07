@@ -1,0 +1,2 @@
+D:\Endeavors\Coding\Projects\Phylax\tests\test_dataset.py:66: RuntimeWarning: 66460 is not a valid TYPE.
+  "sections": [[s.name, str(s.type), int(s.flags), s.virtual_address, s.size, s.offset, sha(s.content)]

@@ -1,0 +1,34 @@
+upx not found: packed samples are imported packed only (no unpacked twin)
+  3d5965e0adcc0595f7118378a1d9f7e30dfada04893b0456a5ed05571ad6b577: approval_ref or downloaded_at (YYYY-MM-DD...) missing in provenance.csv
+A empty approval_ref: SystemExit('1 provenance row(s) incomplete: nothing written') | out exists: False | manifest exists: False
+upx not found: packed samples are imported packed only (no unpacked twin)
+  3d5965e0adcc0595f7118378a1d9f7e30dfada04893b0456a5ed05571ad6b577 is already in the manifest from another source
+B sha collision with benign: SystemExit('1 SHA256 collision(s) with .scratch\\review-probe-3g7kqgov\\B\\manifest.csv: nothing written') | out exists: False | manifest unchanged: True
+upx not found: packed samples are imported packed only (no unpacked twin)
+5 samples read, 1 imported, 4 excluded
+  excluded   1: hash mismatch
+  excluded   1: not an ELF
+  excluded   1: unreadable zip: RuntimeError
+  excluded   1: zip has 2 files (expected 1)
+unpack outcomes for 0 packed samples (family, packer, status):
+unpacked twins: 0 written; not written: 0 identical to a selected original, 0 identical to another sample's twin, 0 dropped
+1 near-copy groups over 1 samples; 0 groups (0 samples) mix MalwareBazaar families
+label QA: 0 ok, 0 mismatch, 1 unclear (flagged, not dropped) -> .scratch\review-probe-3g7kqgov\C\out\label_qa.csv
+
+  chip          mirai    total
+  x86_64            1        1
+
+manifest .scratch\review-probe-3g7kqgov\C\manifest.csv: 1 MalwareBazaar rows (1 new, 0 replaced, 0 earlier rows removed); 0 other rows untouched
+per-sample decisions -> .scratch\review-probe-3g7kqgov\C\out\import_log.csv
+
+Next:  phylax build   then   phylax eval
+C content problems: returned 0
+    12a6c7e3ad5d tsunami  excluded  zip has 2 files (expected 1)
+    231b6166a55a mozi     excluded  not an ELF
+    7639981b7da5 tsunami  excluded  unreadable zip: RuntimeError
+    be47310cdce3 mirai    imported  
+    f41f3fa625ff gafgyt   excluded  hash mismatch
+    manifest rows: [('mirai', 'x86_64', True, '2026-12-06')]
+upx not found: packed samples are imported packed only (no unpacked twin)
+  different bytes: .scratch\review-probe-3g7kqgov\C\out\x86_64\mb-g000__be47310cdce3077c890bc37a3d644f2854d5ea8b34546e21c582f87890cf616d.bin.locked
+G changed locked file: SystemExit('0 stray and 1 changed file(s) under .scratch\\review-probe-3g7kqgov\\C\\out (an earlier import?): nothing written') | manifest unchanged: True
