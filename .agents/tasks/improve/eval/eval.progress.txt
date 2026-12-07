@@ -1,0 +1,41 @@
+04:13:24 commit=2.32 phys=3.10 | [eval] block ablation (reported only; blocks are pre-registered)
+04:14:24 commit=2.18 phys=2.87 | [eval] block ablation (reported only; blocks are pre-registered)
+04:15:25 commit=3.38 phys=3.64 | [eval] block ablation (reported only; blocks are pre-registered)
+04:16:25 commit=3.60 phys=3.64 | [eval] block ablation (reported only; blocks are pre-registered)
+04:17:25 commit=3.54 phys=3.37 | [eval] block ablation (reported only; blocks are pre-registered)
+04:18:25 commit=3.27 phys=3.19 | [eval] block ablation (reported only; blocks are pre-registered)
+04:19:26 commit=3.45 phys=3.41 | [eval] block ablation (reported only; blocks are pre-registered)
+04:20:26 commit=3.54 phys=3.53 | [eval] block ablation (reported only; blocks are pre-registered)
+04:21:26 commit=3.46 phys=3.51 | [eval] block ablation (reported only; blocks are pre-registered)
+04:22:27 commit=2.91 phys=3.01 | [eval] block ablation (reported only; blocks are pre-registered)
+04:23:27 commit=2.95 phys=2.78 | [eval] block ablation (reported only; blocks are pre-registered)
+04:24:27 commit=3.54 phys=3.32 | [eval] block ablation (reported only; blocks are pre-registered)
+04:25:27 commit=3.60 phys=3.66 | [eval] chip-leak pruning: fitted inside every fold on its training benign; one pruner fitted on all core benign for never-seen, chip-blindness and examples
+04:26:28 commit=3.66 phys=3.69 | [eval] test 1/7: LOAO
+04:27:28 commit=3.71 phys=3.68 | [eval] test 1/7: LOAO
+04:28:28 commit=3.71 phys=3.67 | [eval] test 1/7: LOAO
+04:29:28 commit=3.37 phys=2.97 | [eval] test 1/7: LOAO
+04:30:29 commit=3.07 phys=3.29 | [eval] test 1/7: LOAO
+04:31:29 commit=3.21 phys=3.33 | [eval] test 1/7: LOAO
+04:32:29 commit=2.92 phys=2.89 | [eval] test 1/7: LOAO
+04:33:29 commit=3.27 phys=5.24 | [eval] test 1/7: LOAO
+04:34:29 commit=3.11 phys=4.79 | [eval] test 1b: leave-one-ISA-family-out
+04:35:30 commit=3.25 phys=4.89 | [eval] test 1b: leave-one-ISA-family-out
+04:36:30 commit=3.26 phys=4.83 | [eval] test 1b: leave-one-ISA-family-out
+04:37:30 commit=3.02 phys=4.59 | [eval] test 1b: leave-one-ISA-family-out
+04:38:30 commit=3.21 phys=4.77 | [eval] test 2/7: static-only
+04:39:43 commit=3.26 phys=5.09 | [eval] test 2/7: static-only
+04:40:43 commit=3.17 phys=4.97 | [eval] test 2/7: static-only
+04:41:43 commit=2.90 phys=4.25 | [eval] test 3/7: held-out-family
+04:42:43 commit=2.77 phys=3.79 | [eval] test 3/7: held-out-family
+04:43:44 commit=2.11 phys=3.32 | [eval] test 3/7: held-out-family
+04:44:44 commit=2.77 phys=3.59 | [eval] test 3/7: held-out-family
+04:45:44 commit=2.42 phys=3.20 | [eval] test 4/7: train-old/test-new
+04:46:44 commit=2.53 phys=3.25 | [eval] test 4/7: train-old/test-new
+04:47:44 commit=3.23 phys=3.25 | [eval] test 5/7: packed-vs-unpacked
+04:48:45 commit=3.41 phys=3.32 | [eval] test 6/7: random-labels
+04:49:45 commit=3.82 phys=3.65 | [eval] test 6/7: random-labels
+04:50:45 commit=3.37 phys=3.45 | [eval] test 6/7: random-labels
+04:51:45 commit=3.40 phys=3.28 | [eval] test 6/7: random-labels
+04:52:45 commit=2.38 phys=2.75 | [eval] never-seen chips (trained on core chips only)
+04:53:46 commit=5.21 phys=4.14 | LOAO detection@1%FPR = 0.777 [0.669, 0.865], AUROC = 0.983 [0.976, 0.989]

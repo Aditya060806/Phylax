@@ -1,0 +1,7 @@
+{
+  "task_id": "task-phylax-harden-eval",
+  "task_description": "Make PHYLAX's evaluation harder to attack: (item 5) make the top-5 example reasons name the real strings behind hashed string-token features without changing feature vectors or FEATURE_VERSION; (items 3,4) expand the static clean corpus on the 7 core chips (network-heavy, same mix per chip) and add more clean programs including small ones for the never-seen chips sh4/m68k/sparc; (item 2) retire the 77 UPX-5.31 clean copies and replace them with a packed-clean set that mirrors the packed-malware UPX version/method/tamper/banner recipes 1:1 per chip, so version/banner/header-tampering/the 5.31 token can no longer separate clean from malware; then run the single full feature build and produce the evidence (separability check, per-chip corpus table, week-5 manifest checker, documented change log). Malicious rows and their files are never changed; FEATURE_VERSION stays v8; no sample is ever executed.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null
+}

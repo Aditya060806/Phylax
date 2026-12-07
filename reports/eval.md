@@ -4,14 +4,14 @@
 
 | chip | benign | malicious | static | dynamic |
 |---|---|---|---|---|
-| aarch64 | 66 | 47 | 63 | 50 |
-| arm | 66 | 73 | 90 | 49 |
-| mips | 66 | 42 | 62 | 46 |
-| mipsel | 66 | 85 | 104 | 47 |
-| ppc | 66 | 58 | 77 | 47 |
-| x86 | 66 | 62 | 79 | 49 |
-| x86_64 | 66 | 77 | 86 | 57 |
-| **total** | 462 | 444 | 561 | 345 |
+| aarch64 | 72 | 47 | 69 | 50 |
+| arm | 77 | 73 | 101 | 49 |
+| mips | 80 | 42 | 76 | 46 |
+| mipsel | 80 | 85 | 118 | 47 |
+| ppc | 74 | 58 | 85 | 47 |
+| x86 | 74 | 62 | 87 | 49 |
+| x86_64 | 77 | 77 | 97 | 57 |
+| **total** | 534 | 444 | 633 | 345 |
 
 ## Model card
 
@@ -19,7 +19,7 @@
 - Equal weight per chip: every (chip, label) cell contributes equal total mass, so no architecture dominates and the benign:malicious imbalance is countered.
 - Sigmoid-calibrated probabilities, so a "94%" verdict means about 94%.
 - Lead feature blocks: **sys + str_dense + str_tokens** (chip-neutral by design).
-- Chip-leak pruning (any single feature that predicts the chip more than noise would is dropped from the chosen blocks) is fitted inside every fold on that fold's training benign only, so no test row or held-out chip shapes the feature set: **1 to 79** column(s) dropped over 28 folds. The never-seen test, example reasons and chip-blindness probe use one pruner fitted on all core-chip benign: **1** column(s) dropped.
+- Chip-leak pruning (any single feature that predicts the chip more than noise would is dropped from the chosen blocks) is fitted inside every fold on that fold's training benign only, so no test row or held-out chip shapes the feature set: **2 to 112** column(s) dropped over 28 folds. The never-seen test, example reasons and chip-blindness probe use one pruner fitted on all core-chip benign: **5** column(s) dropped.
 - Raw-bytes baseline: the same detector on the 4096-dim raw-byte vector, with block selection and pruning switched off.
 
 ## Feature blocks (ablation, for information)
@@ -28,10 +28,10 @@ The detector's blocks are fixed in advance: syscalls + strings, the two that bar
 
 | block set | mean LOAO detection@1%FPR | gain vs lead | gain 95% CI | added? |
 |---|---|---|---|---|
-| lead | 87.2% | - | - | (baseline) |
-| lead+shape | 85.1% | -2.1% | [-4.6%, +1.8%] | no |
-| lead+pcode | 85.2% | -2.0% | [-7.5%, +1.9%] | no |
-| lead+shape+pcode | 83.7% | -3.5% | [-8.6%, -0.2%] | no |
+| lead | 75.2% | - | - | (baseline) |
+| lead+shape | 75.3% | +0.1% | [-2.6%, +1.9%] | no |
+| lead+pcode | 72.8% | -2.4% | [-3.8%, +0.6%] | no |
+| lead+shape+pcode | 74.7% | -0.5% | [-3.2%, +1.2%] | no |
 
 Best-scoring set on these folds: lead. The detector itself always uses the pre-registered lead blocks (shape and P-code leak the chip; see the Week 3 probe).
 
@@ -41,8 +41,8 @@ the headline: detection on a chip never seen in training.
 
 | model | detection@1%FPR [95% CI] | AUROC [95% CI] |
 |---|---|---|
-| PHYLAX | 0.827 [0.736, 0.919] | 0.989 [0.984, 0.994] |
-| raw-bytes baseline | 0.462 [0.369, 0.547] | 0.929 [0.913, 0.944] |
+| PHYLAX | 0.777 [0.669, 0.865] | 0.983 [0.976, 0.989] |
+| raw-bytes baseline | 0.333 [0.255, 0.403] | 0.881 [0.861, 0.901] |
 
 ## leave-one-ISA-family-out
 
@@ -50,8 +50,8 @@ stricter: MIPS and MIPSel held out together, x86 and x86-64 together, so no sibl
 
 | model | detection@1%FPR [95% CI] | AUROC [95% CI] |
 |---|---|---|
-| PHYLAX | 0.863 [0.784, 0.935] | 0.985 [0.977, 0.992] |
-| raw-bytes baseline | 0.027 [0.014, 0.043] | 0.766 [0.734, 0.797] |
+| PHYLAX | 0.822 [0.761, 0.881] | 0.978 [0.969, 0.986] |
+| raw-bytes baseline | 0.014 [0.002, 0.036] | 0.731 [0.700, 0.762] |
 
 ## static-only
 
@@ -59,8 +59,8 @@ static malware against static benign only, so linkage cannot separate them.
 
 | model | detection@1%FPR [95% CI] | AUROC [95% CI] |
 |---|---|---|
-| PHYLAX | 0.388 [0.265, 0.617] | 0.903 [0.876, 0.928] |
-| raw-bytes baseline | 0.688 [0.572, 0.737] | 0.927 [0.906, 0.946] |
+| PHYLAX | 0.550 [0.452, 0.663] | 0.920 [0.899, 0.939] |
+| raw-bytes baseline | 0.506 [0.437, 0.587] | 0.876 [0.849, 0.901] |
 
 ## held-out-family
 
@@ -68,8 +68,8 @@ each family tested with it absent from training: behaviour, not memorised famili
 
 | model | detection@1%FPR [95% CI] | AUROC [95% CI] |
 |---|---|---|
-| PHYLAX | 0.541 [0.185, 0.682] | 0.952 [0.939, 0.963] |
-| raw-bytes baseline | 0.300 [0.245, 0.424] | 0.928 [0.912, 0.943] |
+| PHYLAX | 0.568 [0.187, 0.680] | 0.939 [0.923, 0.953] |
+| raw-bytes baseline | 0.547 [0.477, 0.613] | 0.924 [0.907, 0.938] |
 
 ## train-old/test-new
 
@@ -77,8 +77,8 @@ malware split by when it first appeared in the wild (older trains, newer tests):
 
 | model | detection@1%FPR [95% CI] | AUROC [95% CI] |
 |---|---|---|
-| PHYLAX | 0.895 [0.691, 0.950] | 0.971 [0.950, 0.988] |
-| raw-bytes baseline | 0.674 [0.608, 0.812] | 0.934 [0.907, 0.959] |
+| PHYLAX | 0.470 [0.348, 0.613] | 0.950 [0.928, 0.969] |
+| raw-bytes baseline | 0.508 [0.436, 0.702] | 0.914 [0.883, 0.941] |
 
 ## packed-vs-unpacked
 
@@ -86,8 +86,8 @@ train on unpacked malware, test on packed malware from other near-copy groups, w
 
 | model | detection@1%FPR [95% CI] | AUROC [95% CI] |
 |---|---|---|
-| PHYLAX | 0.360 [0.160, 0.560] | 0.826 [0.709, 0.913] |
-| raw-bytes baseline | 0.000 [0.000, 0.000] | 0.410 [0.313, 0.503] |
+| PHYLAX | 0.000 [0.000, 0.000] | 0.640 [0.531, 0.744] |
+| raw-bytes baseline | 0.000 [0.000, 0.000] | 0.288 [0.197, 0.384] |
 
 ## random-labels
 
@@ -95,8 +95,8 @@ labels shuffled: a leak-free detector sits at chance (AUROC CI around 0.5).
 
 | model | detection@1%FPR [95% CI] | AUROC [95% CI] |
 |---|---|---|
-| PHYLAX | 0.005 [0.000, 0.018] | 0.505 [0.468, 0.542] |
-| raw-bytes baseline | 0.018 [0.007, 0.032] | 0.501 [0.464, 0.538] |
+| PHYLAX | 0.016 [0.000, 0.032] | 0.498 [0.462, 0.535] |
+| raw-bytes baseline | 0.005 [0.000, 0.029] | 0.477 [0.440, 0.513] |
 
 ## Never-seen chips
 
@@ -104,9 +104,9 @@ Trained only on the core chips (arm, mips, mipsel, ppc, x86, x86_64, aarch64); t
 
 | chip | benign | malware | PHYLAX detection@1%FPR | PHYLAX false-alarm | raw-bytes detection@1%FPR | raw-bytes false-alarm | PHYLAX detection 95% CI | PHYLAX AUROC [95% CI] | raw-bytes detection 95% CI | raw-bytes AUROC [95% CI] |
 |---|---|---|---|---|---|---|---|---|---|---|
-| m68k | 8 | 25 | 100.0% | 12.5% | 4.0% | 12.5% | [100.0%, 100.0%] | 1.000 [1.000, 1.000] | [0.0%, 24.0%] | 0.435 [0.190, 0.690] |
-| sh4 | 8 | 25 | 100.0% | 12.5% | 0.0% | 12.5% | [100.0%, 100.0%] | 1.000 [1.000, 1.000] | [0.0%, 16.0%] | 0.330 [0.105, 0.590] |
-| sparc | 8 | 22 | 100.0% | 12.5% | 31.8% | 12.5% | [100.0%, 100.0%] | 1.000 [1.000, 1.000] | [13.6%, 63.6%] | 0.659 [0.443, 0.852] |
+| m68k | 17 | 25 | 100.0% | 5.9% | 40.0% | 5.9% | [100.0%, 100.0%] | 1.000 [1.000, 1.000] | [20.0%, 64.0%] | 0.631 [0.452, 0.793] |
+| sh4 | 17 | 25 | 100.0% | 5.9% | 0.0% | 5.9% | [100.0%, 100.0%] | 1.000 [1.000, 1.000] | [0.0%, 32.0%] | 0.311 [0.162, 0.478] |
+| sparc | 37 | 22 | 40.9% | 2.7% | 31.8% | 2.7% | [22.7%, 72.7%] | 0.928 [0.855, 0.980] | [18.2%, 68.2%] | 0.784 [0.639, 0.902] |
 
 ## Calibration
 
@@ -114,62 +114,62 @@ Reliability of the calibrated PHYLAX probability on pooled leave-one-architectur
 
 | predicted prob. | n | mean predicted | observed positive rate |
 |---|---|---|---|
-| 0.0-0.1 | 424 | 0.012 | 0.026 |
-| 0.1-0.2 | 28 | 0.147 | 0.179 |
-| 0.2-0.3 | 16 | 0.243 | 0.500 |
-| 0.3-0.4 | 5 | 0.335 | 0.600 |
-| 0.4-0.5 | 4 | 0.442 | 0.250 |
-| 0.5-0.6 | 7 | 0.547 | 0.714 |
-| 0.6-0.7 | 7 | 0.655 | 0.857 |
-| 0.7-0.8 | 16 | 0.760 | 0.750 |
-| 0.8-0.9 | 20 | 0.873 | 1.000 |
-| 0.9-1.0 | 379 | 0.981 | 0.984 |
+| 0.0-0.1 | 472 | 0.017 | 0.028 |
+| 0.1-0.2 | 31 | 0.152 | 0.258 |
+| 0.2-0.3 | 21 | 0.248 | 0.476 |
+| 0.3-0.4 | 14 | 0.352 | 0.214 |
+| 0.4-0.5 | 15 | 0.435 | 0.533 |
+| 0.5-0.6 | 11 | 0.558 | 0.545 |
+| 0.6-0.7 | 12 | 0.663 | 0.833 |
+| 0.7-0.8 | 15 | 0.752 | 0.600 |
+| 0.8-0.9 | 35 | 0.865 | 0.914 |
+| 0.9-1.0 | 352 | 0.980 | 0.980 |
 
 ## chip-blindness
 
-A classifier tries to name the chip from each block, tested on packages it never saw. Chance (always guess the most common chip) = 14.3%. Lower is better.
+A classifier tries to name the chip from each block, tested on packages it never saw. Chance (always guess the most common chip) = 15.0%. Lower is better.
 
 | feature block | chip guessed correctly |
 |---|---|
-| raw bytes (baseline) | 99.8% |
-| syscall profile | 32.9% |
-| string + shape dense | 87.2% |
-| P-code n-grams | 96.3% |
-| string tokens | 20.1% |
+| raw bytes (baseline) | 94.9% |
+| syscall profile | 30.5% |
+| string + shape dense | 82.6% |
+| P-code n-grams | 96.6% |
+| string tokens | 23.0% |
 
-Chip-leak pruning on the chosen blocks (sys + str_dense + str_tokens): **1** column(s) dropped.
+Chip-leak pruning on the chosen blocks (sys + str_dense + str_tokens): **5** column(s) dropped.
 
 | chosen blocks | chip guessed correctly |
 |---|---|
-| before pruning | 31.4% |
-| after pruning | 25.8% |
+| before pruning | 31.5% |
+| after pruning | 27.9% |
 
 ## Example reasons
 
 Top-5 plain-English drivers from a fitted detector:
 
-- `ff04f742261934a066f0b3404210e95c0f9a2975c525f294bceb6d48fff811f0` (x86, malicious) P(malicious)=1.000
-    - raises suspicion: a recurring embedded-string pattern
-    - raises suspicion: embedded HTTP request lines
-    - raises suspicion: a recurring embedded-string pattern
-    - raises suspicion: a recurring embedded-string pattern
-    - raises suspicion: a recurring embedded-string pattern
-- `0f50037a4a75241877efc3b33f243a4239995049fd459fff2b455dac8d33f300` (aarch64, malicious) P(malicious)=0.999
-    - raises suspicion: a recurring embedded-string pattern
-    - raises suspicion: embedded HTTP request lines
-    - raises suspicion: a recurring embedded-string pattern
-    - raises suspicion: a recurring embedded-string pattern
-    - raises suspicion: a recurring embedded-string pattern
-- `10a64f806d03359b64d1e3be39de8f7544ff834e2214f24ad516b89090c654f8` (ppc, benign) P(malicious)=0.003
-    - lowers suspicion: a recurring embedded-string pattern
-    - lowers suspicion: a recurring embedded-string pattern
-    - lowers suspicion: a recurring embedded-string pattern
-    - lowers suspicion: a recurring embedded-string pattern
-    - lowers suspicion: a recurring embedded-string pattern
-- `e09dc7b6be93140470091f9f149b92293087e4a59738894dd86da2aa51f3f606` (arm, benign) P(malicious)=0.003
-    - lowers suspicion: a recurring embedded-string pattern
-    - lowers suspicion: a recurring embedded-string pattern
-    - lowers suspicion: a recurring embedded-string pattern
-    - lowers suspicion: a recurring embedded-string pattern
-    - lowers suspicion: a recurring embedded-string pattern
+- `a2d7c0399c622883fa1b473c76b8d55fa27982f0ce432fe6ab1c4679ff081303` (arm, malicious) P(malicious)=0.997
+    - raises suspicion: a recurring embedded-string pattern (across the corpus, most often "option")
+    - raises suspicion: an embedded string such as "host"
+    - raises suspicion: a recurring embedded-string pattern (across the corpus, most often "libc.so")
+    - raises suspicion: a recurring embedded-string pattern (across the corpus, most often "used")
+    - raises suspicion: the getppid system call
+- `a5340a8d91c751eff3cc9d1fd6c673c1730df92a04aa7ed6b7e72259d0f3bf12` (x86_64, malicious) P(malicious)=0.996
+    - raises suspicion: an embedded string such as "host"
+    - raises suspicion: a recurring embedded-string pattern (across the corpus, most often "libc.so")
+    - raises suspicion: a recurring embedded-string pattern (across the corpus, most often "option")
+    - raises suspicion: an embedded HTTP user-agent
+    - raises suspicion: an embedded string such as "mozilla/5.0"
+- `a4489b9a51f5c17df0f5631479e08fe593f73c6428ba5ad623aa7d31d88f6a24` (arm, benign) P(malicious)=0.004
+    - lowers suspicion: an embedded string such as "libc.so"
+    - lowers suspicion: an embedded string such as "option"
+    - lowers suspicion: an embedded string such as "used"
+    - lowers suspicion: an embedded string such as "valid"
+    - lowers suspicion: a recurring embedded-string pattern (across the corpus, most often "host")
+- `9cc10a9686d8424ffe6c7c105ba1a42737c1302ec4f61b14d114f10e97750fa1` (aarch64, benign) P(malicious)=0.004
+    - lowers suspicion: an embedded string such as "libc.so"
+    - lowers suspicion: an embedded string such as "option"
+    - lowers suspicion: an embedded string such as "used"
+    - lowers suspicion: an embedded string such as "valid"
+    - lowers suspicion: a recurring embedded-string pattern (across the corpus, most often "host")
 
