@@ -1,0 +1,62 @@
+{
+ "aarch64/toybox": {
+  "sha256": "be360e78774c9ad599f2c0a606a2a7579840f9957ffccdc9898b0dd8e3f87e88",
+  "size": 904944,
+  "url": "https://landley.net/toybox/downloads/binaries/0.8.15/toybox-aarch64"
+ },
+ "arm/toybox": {
+  "sha256": "c316531d76f57639582028ac9f5fce0408a217319650815f70c0049bd0122003",
+  "size": 797480,
+  "url": "https://landley.net/toybox/downloads/binaries/0.8.15/toybox-armv7l"
+ },
+ "m68k/busybox": {
+  "sha256": "96e7d27d40750fd3e0fecf8c1c97577240858926d8c813eb33b86d28c3e5baf3",
+  "size": 1012228,
+  "url": "https://busybox.net/downloads/binaries/1.21.1/busybox-m68k"
+ },
+ "m68k/toybox": {
+  "sha256": "6654a48777b1637cfa89095d3987be39ab5646aeae379bcdbebd6e0d39960205",
+  "size": 775864,
+  "url": "https://landley.net/toybox/downloads/binaries/0.8.15/toybox-m68k"
+ },
+ "mips/toybox": {
+  "sha256": "738ccfdc7a6c69615e35c77aa3ebb73f412c4dd839f47b52fa109be46c62cb5f",
+  "size": 1046636,
+  "url": "https://landley.net/toybox/downloads/binaries/0.8.15/toybox-mips"
+ },
+ "mipsel/toybox": {
+  "sha256": "9d63eec363df5625016795a60f2729dd0bf6a39c26f5434ee7dedd505f728de7",
+  "size": 1048060,
+  "url": "https://landley.net/toybox/downloads/binaries/0.8.15/toybox-mipsel"
+ },
+ "ppc/toybox": {
+  "sha256": "fd07fdfe2eccb306c95b930bab82d37f797e9c18d5ecc55ec68df826579886a3",
+  "size": 899912,
+  "url": "https://landley.net/toybox/downloads/binaries/0.8.15/toybox-powerpc"
+ },
+ "sh4/busybox": {
+  "sha256": "f31d86885d4be7a169a0d52f359b7ef7a0589459bdddf739289e5b7cbd6f36b2",
+  "size": 950744,
+  "url": "https://busybox.net/downloads/binaries/1.21.1/busybox-sh4"
+ },
+ "sh4/toybox": {
+  "sha256": "15f6a5bd1df200bb507370c2801ef0d147a74991ebf63e8d310c632d53d20258",
+  "size": 767868,
+  "url": "https://landley.net/toybox/downloads/binaries/0.8.15/toybox-sh4"
+ },
+ "sparc/busybox": {
+  "sha256": "7db04953d2f937aa1a01dafbf710fdbdb26c0ffe9eb36871c44def0753978806",
+  "size": 1150840,
+  "url": "https://busybox.net/downloads/binaries/1.21.1/busybox-sparc"
+ },
+ "x86/toybox": {
+  "sha256": "a8337bd6415db1b88f392914b971978ccb8201e818b7a2da6f023726ae4f207a",
+  "size": 796728,
+  "url": "https://landley.net/toybox/downloads/binaries/0.8.15/toybox-i686"
+ },
+ "x86_64/toybox": {
+  "sha256": "38e03ffd8aead8ca26833e1e5c90a9ea7250f3719c29d779ebff7aa55c9d2dac",
+  "size": 777976,
+  "url": "https://landley.net/toybox/downloads/binaries/0.8.15/toybox-x86_64"
+ }
+}

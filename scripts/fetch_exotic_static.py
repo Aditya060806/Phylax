@@ -52,9 +52,18 @@ MIRRORS = {
 # the hardest clean negatives; the shells and klibc utilities add volume and a
 # couple more network tools (klibc ships ipconfig/nfsmount). Dynamic packages
 # (busybox, mksh, dash) are intentionally omitted - the ELF filter drops them.
+# The second group adds smaller static programs: container inits (tini-static,
+# catatonit) and the static helpers of chkrootkit, integrit and tsocks (about
+# 0.5 MB each on the sh4/m68k ports, which link them with glibc), and the
+# dietlibc builds of fgetty, ngetty, minit, runit and integrit on sparc wheezy
+# (1-60 KB each). tini, fgetty and runit are dynamic on the ports, so the ELF
+# filter drops them there. A package a chip's release lacks is skipped and
+# logged; the chips need not get the same list (they are never trained on).
 PACKAGES = [
     "busybox-static", "bash-static", "zsh-static", "sash",
     "klibc-utils", "e2fsck-static", "gpgv-static", "cdebootstrap-static",
+    "tini", "tini-static", "catatonit", "chkrootkit", "integrit", "tsocks",
+    "fgetty", "ngetty", "minit", "runit",
 ]
 LOCK = Path("scripts/exotic_static.lock")
 MAX_TOTAL = 150 * 1024 * 1024     # all chips combined
@@ -122,13 +131,16 @@ def _open_data_tar(name: str, data: bytes):
 
 
 def is_static_elf(b: bytes) -> bool:
-    """ELF executable without a PT_INTERP segment (no dynamic loader)."""
+    """ELF program without a PT_INTERP segment (no dynamic loader). A shared
+    library (tsocks ships one) has no loader either, but it is not a program, so
+    it is rejected by the same rule `phylax manifest add` applies."""
     import lief
+
+    from phylax.dataset import non_program_reason
 
     lief.logging.disable()
     bin_ = lief.ELF.parse(bytes(b))
-    return bin_ is not None and not bin_.has_interpreter and bin_.header.file_type in (
-        lief.ELF.Header.FILE_TYPE.EXEC, lief.ELF.Header.FILE_TYPE.DYN)
+    return bin_ is not None and not bin_.has_interpreter and non_program_reason(bin_) is None
 
 
 def static_elves(deb: bytes):
