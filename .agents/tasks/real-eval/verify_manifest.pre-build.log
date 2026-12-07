@@ -1,0 +1,148 @@
+verify_manifest: data/manifest.csv against samples/malicious/bazaar_elf and its logs
+[ok] benign rows identical to data/manifest.pre-malware.bak.csv as dicts by sha256 (486 rows now, 486 in the backup)
+[ok] labels are benign or malicious only
+
+516 malicious rows
+[ok] every malicious row: source
+[ok] every malicious row: approval_ref
+[ok] every malicious row: family
+[ok] every malicious row: first_seen
+[ok] every malicious row: collected
+[ok] every malicious row: package
+[ok] every malicious row: file under bazaar_elf/<chip>/
+[ok] every malicious row: file sha256
+[ok] every malicious row: chip from the ELF header
+[ok] every malicious row: is a program
+[ok] no duplicate sha256 among malicious rows
+[ok] no duplicate sha256 in the whole manifest
+[ok] every *.bin.locked under bazaar_elf belongs to exactly one row (516 files, 516 row paths)
+[ok] import_log.csv has one row per provenance sample (479 rows, 479 provenance samples)
+[ok] imported + excluded = 479 (464 + 15)
+[ok] every exclusion has a reason, no imported sample has one
+[ok] malicious rows = imported + written twins (516 = 464 + 52)
+[ok] malicious row sha256 set = imported originals + written twins
+[ok] label_qa.csv has one row per imported sample, sorted (464 rows)
+[ok] every failed unpack carries upx's message (20 failed)
+
+Malicious rows, chip x family (originals + unpacked twins)
+|  | mirai | gafgyt | mozi | tsunami | total |
+|---|---|---|---|---|---|
+| arm | 22 | 21 | 6 | 24 | 73 |
+| mips | 13 | 12 | 10 | 7 | 42 |
+| mipsel | 36 | 35 | 6 | 8 | 85 |
+| ppc | 22 | 33 | 0 | 3 | 58 |
+| x86 | 21 | 24 | 0 | 17 | 62 |
+| x86_64 | 22 | 28 | 0 | 27 | 77 |
+| aarch64 | 20 | 20 | 0 | 7 | 47 |
+| sh4 | 10 | 11 | 0 | 4 | 25 |
+| m68k | 11 | 11 | 0 | 3 | 25 |
+| sparc | 9 | 12 | 0 | 1 | 22 |
+| **total** | 186 | 207 | 22 | 101 | 516 |
+
+Malicious rows, chip x packed state
+|  | never packed | upx | upx-tampered | unpacked twin | total |
+|---|---|---|---|---|---|
+| arm | 49 | 7 | 5 | 12 | 73 |
+| mips | 23 | 3 | 12 | 4 | 42 |
+| mipsel | 63 | 7 | 8 | 7 | 85 |
+| ppc | 43 | 7 | 2 | 6 | 58 |
+| x86 | 44 | 5 | 4 | 9 | 62 |
+| x86_64 | 55 | 9 | 3 | 10 | 77 |
+| aarch64 | 36 | 7 | 0 | 4 | 47 |
+| sh4 | 25 | 0 | 0 | 0 | 25 |
+| m68k | 25 | 0 | 0 | 0 | 25 |
+| sparc | 22 | 0 | 0 | 0 | 22 |
+| **total** | 385 | 45 | 34 | 52 | 516 |
+
+Malicious rows, chip x linkage
+|  | static | dynamic | total |
+|---|---|---|---|
+| arm | 68 | 5 | 73 |
+| mips | 40 | 2 | 42 |
+| mipsel | 82 | 3 | 85 |
+| ppc | 55 | 3 | 58 |
+| x86 | 57 | 5 | 62 |
+| x86_64 | 64 | 13 | 77 |
+| aarch64 | 41 | 6 | 47 |
+| sh4 | 24 | 1 | 25 |
+| m68k | 23 | 2 | 25 |
+| sparc | 17 | 5 | 22 |
+| **total** | 471 | 45 | 516 |
+
+Imported originals (no twins), chip x family
+|  | mirai | gafgyt | mozi | tsunami | total |
+|---|---|---|---|---|---|
+| arm | 18 | 18 | 6 | 19 | 61 |
+| mips | 12 | 10 | 10 | 6 | 38 |
+| mipsel | 31 | 34 | 6 | 7 | 78 |
+| ppc | 21 | 28 | 0 | 3 | 52 |
+| x86 | 20 | 20 | 0 | 13 | 53 |
+| x86_64 | 21 | 23 | 0 | 23 | 67 |
+| aarch64 | 20 | 17 | 0 | 6 | 43 |
+| sh4 | 10 | 11 | 0 | 4 | 25 |
+| m68k | 11 | 11 | 0 | 3 | 25 |
+| sparc | 9 | 12 | 0 | 1 | 22 |
+| **total** | 173 | 184 | 22 | 85 | 464 |
+
+near-copy groups: 384 over 464 imported samples (384 distinct packages among the rows)
+  group size histogram (samples per group): 1: 338, 2: 28, 3: 8, 4: 6, 5: 3, 7: 1
+  groups mixing MalwareBazaar families: 19 (59 samples)
+    mb-g004: gafgyt 3, mirai 4
+    mb-g012: mirai 2, tsunami 1
+    mb-g014: gafgyt 1, mirai 2
+    mb-g018: gafgyt 3, tsunami 2
+    mb-g019: gafgyt 2, tsunami 2
+    mb-g025: mirai 2, tsunami 1
+    mb-g032: gafgyt 1, tsunami 1
+    mb-g043: gafgyt 1, mirai 1, tsunami 2
+    mb-g071: mirai 1, tsunami 2
+    mb-g105: gafgyt 1, mirai 1
+    mb-g109: gafgyt 3, tsunami 1
+    mb-g159: gafgyt 2, mirai 1
+    mb-g160: gafgyt 1, mirai 1
+    mb-g172: gafgyt 1, tsunami 1
+    mb-g173: gafgyt 1, mirai 1, tsunami 2
+    mb-g185: gafgyt 1, mirai 1
+    mb-g198: gafgyt 1, mirai 1
+    mb-g203: gafgyt 1, mirai 1
+    mb-g210: gafgyt 1, mozi 1
+
+exclusions (15):
+    4  tsunami  relocatable object (ELF type REL), not a program
+    6  mirai    unsupported architecture: ARCH.PPC64 (64-bit)
+    2  tsunami  unsupported architecture: ARCH.PPC64 (64-bit)
+    2  mirai    unsupported architecture: ARCH.SPARCV9 (64-bit)
+    1  tsunami  unsupported architecture: ARCH.SPARCV9 (64-bit)
+
+unpack outcomes of packed imported samples (family, packer, status):
+    3  gafgyt   upx           failed: upx: in: NotPackedException: not packed by UPX
+   25  gafgyt   upx           ok
+    2  gafgyt   upx-tampered  ok
+   14  mirai    upx           ok
+    2  mirai    upx-tampered  failed: upx: in: CantUnpackException: header corrupted 1
+    1  mirai    upx-tampered  ok
+   15  mozi     upx-tampered  failed: upx: in: CantUnpackException: header corrupted 1
+    3  tsunami  upx           ok
+   14  tsunami  upx-tampered  ok
+
+twin outcomes:
+    7  identical to selected original <sha>
+   52  written
+
+label QA (family x agreement), evidence only:
+  mirai    ok  60  mismatch  39  unclear  74
+  gafgyt   ok  90  mismatch  13  unclear  81
+  mozi     ok   0  mismatch   0  unclear  22
+  tsunami  ok  36  mismatch  45  unclear   4
+  confusion (MalwareBazaar family -> verified family): gafgyt->(unclear) 81; gafgyt->gafgyt 90; gafgyt->mirai 13; mirai->(unclear) 74; mirai->gafgyt 34; mirai->mirai 60; mirai->mozi 5; mozi->(unclear) 22; tsunami->(unclear) 4; tsunami->gafgyt 45; tsunami->tsunami 36
+
+first_seen range per family (imported originals):
+  mirai    2022-02-21 .. 2026-12-05  (173 samples, 166 first seen in 2026)
+  gafgyt   2024-09-22 .. 2026-12-03  (184 samples, 179 first seen in 2026)
+  mozi     2025-09-18 .. 2026-10-03  (22 samples, 20 first seen in 2026)
+  tsunami  2021-02-23 .. 2026-12-03  (85 samples, 30 first seen in 2026)
+
+first import: 520 distinct locked files, 4 ET_REL; new import: 516 distinct locked files
+  new set == first set minus its ET_REL files: True (only new: 0, only first: 0)
+
+RESULT: all checks passed

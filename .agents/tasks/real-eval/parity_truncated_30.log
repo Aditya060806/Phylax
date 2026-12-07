@@ -1,0 +1,8 @@
+30 files listed -> D:\Endeavors\Coding\Projects\Phylax\.agents\tasks\real-eval\parity_truncated_30.csv
+by family/chip/packer: {('gafgyt', 'mipsel', 'none'): 6, ('mirai', 'mips', 'upx-tampered'): 1, ('mirai', 'mipsel', 'none'): 2, ('mirai', 'mipsel', 'upx-tampered'): 1, ('mozi', 'arm', 'none'): 6, ('mozi', 'mips', 'upx-tampered'): 9, ('mozi', 'mipsel', 'upx-tampered'): 5}
+features changed by the parse: {'lift statistics only': 22, 'P-code features and lift statistics': 8}
+failed unpacks in the new import: 20; of the 30, 16 are failed unpacks ({'mirai': 2, 'mozi': 14})
+failed unpacks not among the 30: ['29a83b42da80 gafgyt x86_64', '8a747bf30ed3 gafgyt aarch64', 'c5b216241613 gafgyt aarch64', 'cb5c5d925895 mozi mips']
+unpack outcomes of the 30: {'not packed': 14, 'failed: upx: in: CantUnpackException: header corrupted 1': 16}
+instructions lifted (bytes parse): min 0 max 132011 | zero with the list parse: 17
+bytes present / header p_filesz: min 0.011, max 0.950

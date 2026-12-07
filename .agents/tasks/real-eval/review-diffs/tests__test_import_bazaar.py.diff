@@ -1,0 +1,185 @@
+--- baseline/tests/test_import_bazaar.py
++++ current/tests/test_import_bazaar.py
+@@ -0,0 +1,182 @@
++"""scripts/import_bazaar.py end to end, on benign and synthetic files only (never malware).
++
++Everything runs inside scripts/scratch.project_scratch() (ROOT/.scratch): manifest
++paths are relative to ROOT, and pytest's tmp_path may sit on another drive."""
++import csv
++import hashlib
++import os
++import re
++import shutil
++import stat
++import sys
++
++import pytest
++
++from phylax import dataset, packing
++from phylax.ingest import parse_elf
++
++from conftest import ROOT, synthetic_elf64
++
++pyzipper = pytest.importorskip("pyzipper")
++sys.path.insert(0, str(ROOT / "scripts"))
++import import_bazaar  # noqa: E402
++from fetch_bazaar import PROV_FIELDS  # noqa: E402
++from scratch import project_scratch  # noqa: E402
++
++APPROVAL = "test approval: benign and synthetic files only"
++
++
++def _upx_path():
++    local = ROOT / "tools" / "upx" / "upx.exe"
++    return str(local) if local.exists() else shutil.which("upx")
++
++
++def _provenance(zdir, samples, missing=()):
++    """samples: (family, bytes, first_seen, download date). Writes an AES ZIP per sample
++    (except the indices in `missing`) and provenance.csv with absolute zip paths.
++    Returns the SHA256 of every sample, in order."""
++    rows = []
++    for i, (fam, data, first_seen, downloaded) in enumerate(samples):
++        sha = hashlib.sha256(data).hexdigest()
++        zp = zdir / fam / f"{sha}.zip"
++        if i not in missing:
++            zp.parent.mkdir(parents=True, exist_ok=True)
++            with pyzipper.AESZipFile(zp, "w", compression=pyzipper.ZIP_DEFLATED, encryption=pyzipper.WZ_AES) as z:
++                z.setpassword(b"infected")
++                z.writestr(sha, data)
++        rows.append({"sha256": sha, "chip_hint": "", "family": fam, "signature": fam.capitalize(),
++                     "first_seen": f"{first_seen} 12:00:00", "file_name": sha, "file_size": len(data), "tlsh": "",
++                     "role": "train+test", "source": "malwarebazaar", "approval_ref": APPROVAL,
++                     "downloaded_at": f"{downloaded}T10:00:00+00:00", "zip_path": str(zp), "status": "ok"})
++    zdir.mkdir(parents=True, exist_ok=True)
++    with (zdir / "provenance.csv").open("w", newline="", encoding="utf-8") as f:
++        w = csv.DictWriter(f, fieldnames=PROV_FIELDS)
++        w.writeheader()
++        w.writerows(rows)
++    return [r["sha256"] for r in rows]
++
++
++def _log(out):
++    with (out / "import_log.csv").open(newline="", encoding="utf-8") as f:
++        return {r["sha256"]: r for r in csv.DictReader(f)}
++
++
++def _flip_text_byte(raw: bytes) -> bytes:
++    b = parse_elf(raw)
++    text = b.get_section(".text")
++    out = bytearray(raw)
++    out[text.offset + text.size // 2] ^= 0xFF
++    return bytes(out)
++
++
++def test_import_end_to_end_is_reproducible(bins):
++    x64 = (bins / "syscall_probe-x86_64.elf").read_bytes()
++    samples = [
++        ("mirai", (bins / "syscall_probe-arm.elf").read_bytes(), "2025-01-10", "2026-12-01"),
++        ("tsunami", x64, "2025-02-11", "2026-12-02"),
++        ("gafgyt", _flip_text_byte(x64), "2025-03-12", "2026-12-03"),               # near-copy of the tsunami one
++        ("mozi", synthetic_elf64(3, 0x1000, flags_1=dataset.DF_1_PIE), "2025-04-13", "2026-12-04"),  # static-PIE
++        ("tsunami", synthetic_elf64(1, 0), "2025-05-14", "2026-12-05"),            # relocatable object
++        ("mirai", synthetic_elf64(2, 0x1000, machine=21), "2025-06-15", "2026-12-06"),  # PPC64
++    ]
++    benign = dataset.Row(sha256="b" * 64, path="samples/benign/openwrt/arm/x__y", chip="arm", label="benign",
++                         source="openwrt-23.05.5", package="x", linkage="static", stripped=True, size=10,
++                         packed="none", endian="little")
++    stale = dataset.Row(sha256="c" * 64, path="samples/malicious/bazaar_elf/arm/old.bin.locked", chip="arm",
++                        label="malicious", source="malwarebazaar", package="mb-mirai-g000", linkage="static",
++                        stripped=True, size=10, family="mirai", packed="none", endian="little",
++                        collected="2026-01-01", approval_ref="old")
++    with project_scratch("test-import-") as tmp:
++        zips, out, man = tmp / "zips", tmp / "out", tmp / "manifest.csv"
++        shas = _provenance(zips, samples)
++        dataset.write_manifest(man, [benign, stale])
++        argv = ["--zips", str(zips), "--out", str(out), "--manifest", str(man), "--upx", str(tmp / "no-upx.exe")]
++        assert import_bazaar.main(argv) == 0
++
++        rows = dataset.read_manifest(man)
++        assert [r for r in rows if r.label == "benign"] == [benign]
++        mal = {r.sha256: r for r in rows if r.label == "malicious"}
++        assert set(mal) == set(shas[:4])                    # stale row gone; REL and PPC64 not imported
++        for sha, (fam, _, first_seen, downloaded) in zip(shas[:4], samples):
++            r = mal[sha]
++            assert (r.source, r.family, r.first_seen, r.collected, r.approval_ref) == (
++                "malwarebazaar", fam, first_seen, downloaded, APPROVAL)
++            assert re.fullmatch(r"mb-g\d{3}", r.package)
++        assert mal[shas[1]].package == mal[shas[2]].package  # one group across two families
++        assert mal[shas[3]].chip == "x86_64"
++
++        log = _log(out)
++        assert sorted(log) == sorted(shas)
++        assert [log[s]["status"] for s in shas] == ["imported"] * 4 + ["excluded"] * 2
++        assert "relocatable" in log[shas[4]]["reason"]
++        assert "unsupported architecture" in log[shas[5]]["reason"] and "PPC64" in log[shas[5]]["reason"]
++        assert all(log[s]["unpack"] == "not packed" and log[s]["group"] == mal[s].package for s in shas[:4])
++        locked = sorted(out.rglob("*.bin.locked"))
++        assert len(locked) == 4 and all(not os.stat(p).st_mode & stat.S_IWRITE for p in locked)
++
++        files = [man, out / "import_log.csv", out / "label_qa.csv"]
++        before, listing = [p.read_bytes() for p in files], sorted(out.rglob("*"))
++        assert import_bazaar.main(argv) == 0
++        assert [p.read_bytes() for p in files] == before and sorted(out.rglob("*")) == listing
++
++        stray = out / "x86_64" / "stray.bin.locked"
++        stray.write_bytes(b"left over from an earlier import")
++        with pytest.raises(SystemExit):
++            import_bazaar.main(argv)
++        assert man.read_bytes() == before[0]
++        stray.unlink()
++
++        zips2, out2 = tmp / "zips2", tmp / "out2"
++        _provenance(zips2, samples[:2], missing={1})
++        with pytest.raises(SystemExit):
++            import_bazaar.main(["--zips", str(zips2), "--out", str(out2), "--manifest", str(man),
++                                "--upx", str(tmp / "no-upx.exe")])
++        assert not out2.exists() and man.read_bytes() == before[0]
++
++
++def test_unpack_with_status_reports_why(bins):
++    upx = _upx_path()
++    files = sorted((ROOT / "samples" / "benign" / "upx").rglob("*__upx"))
++    if upx is None or not files:
++        pytest.skip("needs upx and the UPX-packed clean programs (scripts/pack_benign.py)")
++    packed = min(files, key=lambda p: p.stat().st_size).read_bytes()
++    assert import_bazaar.unpack_with_status(upx, (bins / "syscall_probe-arm.elf").read_bytes()) == (None, "not packed")
++    assert import_bazaar.unpack_with_status(None, packed) == (None, "no upx")
++    out, status = import_bazaar.unpack_with_status(upx, packed)
++    assert status == "ok" and out is not None and not packing.detect(out).packed
++    out, status = import_bazaar.unpack_with_status(upx, packed[:-64])
++    assert out is None and status.startswith("failed: ") and len(status) > len("failed: ")
++    assert ".scratch" not in status                     # upx's own words, never the random scratch path
++
++
++def _benign_upx_pair():
++    """(packed, original) for one UPX-packed clean program of the benign manifest rows."""
++    rows = dataset.read_manifest(ROOT / "data" / "manifest.csv")
++    originals = {(r.package, r.chip): r for r in rows if r.label == "benign" and r.packed == "none"}
++    for r in rows:
++        o = originals.get((r.package, r.chip))
++        if r.label == "benign" and r.packed == "upx" and o and (ROOT / r.path).exists() and (ROOT / o.path).exists():
++            return ROOT / r.path, ROOT / o.path
++    return None
++
++
++def test_twin_identical_to_selected_original_keeps_original_metadata():
++    upx, pair = _upx_path(), _benign_upx_pair()
++    if upx is None or pair is None:
++        pytest.skip("needs upx and a UPX-packed clean program with its original")
++    samples = [("mirai", pair[0].read_bytes(), "2025-07-01", "2026-12-01"),
++               ("gafgyt", pair[1].read_bytes(), "2024-03-02", "2026-12-02")]
++    with project_scratch("test-import-") as tmp:
++        zips, out, man = tmp / "zips", tmp / "out", tmp / "manifest.csv"
++        p_sha, o_sha = _provenance(zips, samples)
++        assert import_bazaar.main(["--zips", str(zips), "--out", str(out), "--manifest", str(man),
++                                   "--upx", upx]) == 0
++        rows = {r.sha256: r for r in dataset.read_manifest(man)}
++        assert set(rows) == {p_sha, o_sha}                  # the twin is the original: no third row
++        orig = rows[o_sha]
++        assert (orig.family, orig.first_seen, orig.collected) == ("gafgyt", "2024-03-02", "2026-12-02")
++        assert rows[p_sha].family == "mirai" and rows[p_sha].package == orig.package
++        log = _log(out)
++        assert log[p_sha]["unpack"] == "ok" and log[p_sha]["unpacked_sha256"] == o_sha
++        assert log[p_sha]["twin"] == f"identical to selected original {o_sha}"
++        assert len(list(out.rglob("*.bin.locked"))) == 2

@@ -1,0 +1,19 @@
+--- baseline/README.md
++++ current/README.md
+@@ -62,9 +62,13 @@
+ - **Selection** (`select_bazaar.py`): family from MalwareBazaar's signature, one sample per
+   near-duplicate cluster (TLSH ≤ 30), equal family shares per chip, spread over first-seen
+   dates. 60 per training chip; 25 each for SH4, m68k and SPARC, which are only ever tested.
+-- **Import** (`import_bazaar.py`): chip from the ELF header; near-copies (TLSH ≤ 50) share one
+-  group, which every train/test split respects; UPX samples also get an unpacked twin in the
+-  same group. Manifest rows carry family, `first_seen` and the approval reference.
++- **Import** (`import_bazaar.py`): chip from the ELF header; programs only (static-PIE included;
++  relocatable objects, shared libraries and 64-bit PPC64/SPARC V9 are excluded and logged);
++  near-copies (TLSH ≤ 50 on unpacked content, across families) share one group, which every
++  train/test split respects; UPX samples get an unpacked twin in the same group (failures are
++  logged with upx's message). Re-running replaces the MalwareBazaar rows and leaves the rest
++  untouched. Rows carry family, `first_seen`, the download date as `collected` and the approval
++  reference; `import_log.csv` and `label_qa.csv` record every decision.
+ 
+ ## Use
+ ```powershell

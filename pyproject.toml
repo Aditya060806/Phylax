@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phylax"
+version = "0.1.0"
+description = "Cross-architecture IoT malware detection through chip-neutral P-code features (static analysis only)."
+requires-python = ">=3.11"
+dependencies = [
+  "pypcode>=3.0",
+  "lief>=0.14",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "scikit-learn>=1.4",
+  "lightgbm>=4.0",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ziglang>=0.13", "pyzipper>=0.3.6"]
+serve = ["fastapi>=0.110", "uvicorn>=0.29", "python-multipart>=0.0.9", "pyserial>=3.5"]
+
+[project.scripts]
+phylax = "phylax.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["phylax*"]
+
+[tool.setuptools.package-data]
+phylax = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

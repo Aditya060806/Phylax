@@ -1,0 +1,5 @@
+('benign', 'upx', True, True) 77
+('malicious', 'upx', False, False) 1
+('malicious', 'upx', True, True) 44
+('malicious', 'upx-tampered', False, False) 33
+('malicious', 'upx-tampered', True, True) 1

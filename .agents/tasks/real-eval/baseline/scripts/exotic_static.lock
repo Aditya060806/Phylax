@@ -1,0 +1,186 @@
+{
+ "m68k/bash-static": {
+  "sha256": "12f21d7a3aad97d531aaa10eee7c8adb38001b3e21ab180a3750a304779ccc46",
+  "size": 1019732,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/b/bash/bash-static_5.3-4_m68k.deb",
+  "deb": "bash-static_5.3-4_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
+ "m68k/busybox-static": {
+  "sha256": "4fb7f78eb996019f2a484ec6b4ec5b5ccf2103961c18d678eb1091ff85ed9bc5",
+  "size": 819600,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/b/busybox/busybox-static_1.38.0-3_m68k.deb",
+  "deb": "busybox-static_1.38.0-3_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
+ "m68k/cdebootstrap-static": {
+  "sha256": "1748ee596247998fda739eca8053a8ffbb22d7649b84488d52edb6078bbec207",
+  "size": 458272,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/c/cdebootstrap/cdebootstrap-static_0.7.9+nmu1_m68k.deb",
+  "deb": "cdebootstrap-static_0.7.9+nmu1_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
+ "m68k/e2fsck-static": {
+  "sha256": "269662367bee18b9cf0b53cf183f054e7fe03838c2c01aac1bfef29b4408d8da",
+  "size": 672456,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/e/e2fsprogs/e2fsck-static_1.47.4-1+b3_m68k.deb",
+  "deb": "e2fsck-static_1.47.4-1+b3_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
+ "m68k/gpgv-static": {
+  "sha256": "4d475ef28d69cad6ba2be6423ec0d677c593da167a35067e221f07c81903da59",
+  "size": 955540,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/g/gnupg2/gpgv-static_2.4.9-9_m68k.deb",
+  "deb": "gpgv-static_2.4.9-9_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
+ "m68k/klibc-utils": {
+  "sha256": "b05b97902c53ce1827dd16dc29463c87d585b161698953c02ccd91a949c49ed1",
+  "size": 83044,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/k/klibc/klibc-utils_2.0.14-1+b2_m68k.deb",
+  "deb": "klibc-utils_2.0.14-1+b2_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
+ "m68k/sash": {
+  "sha256": "5f7a01d9306034773efd82478a26b0e502355b64f3251d3a29c203c3770367e4",
+  "size": 369144,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/s/sash/sash_3.8-7+b30_m68k.deb",
+  "deb": "sash_3.8-7+b30_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
+ "m68k/zsh-static": {
+  "sha256": "92a2b896d61e4bdd802ebe71f8d6389bdd117c239a3f71c0d8767a8c8d38e9d8",
+  "size": 984456,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/z/zsh/zsh-static_5.9.2-1_m68k.deb",
+  "deb": "zsh-static_5.9.2-1_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
+ "sh4/bash-static": {
+  "sha256": "51eb913f365db4f1c90a817e5dda54c5c9d28ddd5d7e3d241d7f55f0c5051953",
+  "size": 1088524,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/b/bash/bash-static_5.3-4_sh4.deb",
+  "deb": "bash-static_5.3-4_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
+ "sh4/busybox-static": {
+  "sha256": "5ece2e489cd2d9f9b7fc29987c549fda1c8d319b0ce0203635d565df19ac45f5",
+  "size": 960568,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/b/busybox/busybox-static_1.38.0-3_sh4.deb",
+  "deb": "busybox-static_1.38.0-3_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
+ "sh4/cdebootstrap-static": {
+  "sha256": "742add3e9ac8661377a77515c094bcd98d7af9d0b4039d33da3483edf60749f6",
+  "size": 499160,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/c/cdebootstrap/cdebootstrap-static_0.7.9+nmu1_sh4.deb",
+  "deb": "cdebootstrap-static_0.7.9+nmu1_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
+ "sh4/e2fsck-static": {
+  "sha256": "4949f28b253da02778681b941cdc9f1bb0608ccfd3fd6b9ef74a0f8870e85adc",
+  "size": 786360,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/e/e2fsprogs/e2fsck-static_1.47.4-1+b3_sh4.deb",
+  "deb": "e2fsck-static_1.47.4-1+b3_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
+ "sh4/gpgv-static": {
+  "sha256": "f2ac9bee4b648bf1086d6b6489b741229198487c22e97cf7b4f32229a160fe3c",
+  "size": 1176736,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/g/gnupg2/gpgv-static_2.4.9-9_sh4.deb",
+  "deb": "gpgv-static_2.4.9-9_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
+ "sh4/klibc-utils": {
+  "sha256": "05cd09702652b4bb4fab654b58d2b5b2a9d9ab06fc5ecf1f0d895614b739ceb8",
+  "size": 97996,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/k/klibc/klibc-utils_2.0.14-1+b2_sh4.deb",
+  "deb": "klibc-utils_2.0.14-1+b2_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
+ "sh4/sash": {
+  "sha256": "6ccce17b47e3e11e268cdb0cf1dab9d222dbdcf462dd3e111e40a25cc091ff9b",
+  "size": 426672,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/s/sash/sash_3.8-7+b30_sh4.deb",
+  "deb": "sash_3.8-7+b30_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
+ "sh4/zsh-static": {
+  "sha256": "53248b12d154a08fd0ea933e237d31cceca2615103ec68afa54ecccff07ef8db",
+  "size": 1173080,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/z/zsh/zsh-static_5.9.2-1_sh4.deb",
+  "deb": "zsh-static_5.9.2-1_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
+ "sparc/bash-static": {
+  "sha256": "46965e7ea8d3fb3d1d4cbcb90e35225532d5400c0299d356b9db54fa9efab6ba",
+  "size": 864674,
+  "url": "https://archive.debian.org/debian/pool/main/b/bash/bash-static_4.2+dfsg-0.1+deb7u3_sparc.deb",
+  "deb": "bash-static_4.2+dfsg-0.1+deb7u3_sparc.deb",
+  "release": "wheezy",
+  "arch": "sparc"
+ },
+ "sparc/busybox-static": {
+  "sha256": "fc6eb9727c655f0708ac1ceb424938c1b834714416fdcb0beb3fe4e2df2d0c51",
+  "size": 916136,
+  "url": "https://archive.debian.org/debian/pool/main/b/busybox/busybox-static_1.20.0-7_sparc.deb",
+  "deb": "busybox-static_1.20.0-7_sparc.deb",
+  "release": "wheezy",
+  "arch": "sparc"
+ },
+ "sparc/cdebootstrap-static": {
+  "sha256": "0f227452fb56739983560b8210aecb17bd0e46c220bdcffb697141bf510ee416",
+  "size": 751826,
+  "url": "https://archive.debian.org/debian/pool/main/c/cdebootstrap/cdebootstrap-static_0.5.9_sparc.deb",
+  "deb": "cdebootstrap-static_0.5.9_sparc.deb",
+  "release": "wheezy",
+  "arch": "sparc"
+ },
+ "sparc/e2fsck-static": {
+  "sha256": "8f9905cecd01933319f7c4be215dcab8ece8d34f2c3f2142cba529f1217ecbe7",
+  "size": 561986,
+  "url": "https://archive.debian.org/debian/pool/main/e/e2fsprogs/e2fsck-static_1.42.5-1.1+deb7u1_sparc.deb",
+  "deb": "e2fsck-static_1.42.5-1.1+deb7u1_sparc.deb",
+  "release": "wheezy",
+  "arch": "sparc"
+ },
+ "sparc/klibc-utils": {
+  "sha256": "805223728d580e2fce3a87d2c255fb5d3a4d02f509f4e27db1a1c7a29ecd3cca",
+  "size": 200112,
+  "url": "https://archive.debian.org/debian/pool/main/k/klibc/klibc-utils_2.0.1-3.1_sparc.deb",
+  "deb": "klibc-utils_2.0.1-3.1_sparc.deb",
+  "release": "wheezy",
+  "arch": "sparc"
+ },
+ "sparc/sash": {
+  "sha256": "74e50556547ede87b209b78c32c59dcd58a1278d06dd66796904b1d5a918521a",
+  "size": 380152,
+  "url": "https://archive.debian.org/debian/pool/main/s/sash/sash_3.7-12_sparc.deb",
+  "deb": "sash_3.7-12_sparc.deb",
+  "release": "wheezy",
+  "arch": "sparc"
+ },
+ "sparc/zsh-static": {
+  "sha256": "cc7024fb57ab33897435878a36cada2722c2ff86d3e6514fd47d78e444f8ce3a",
+  "size": 947848,
+  "url": "https://archive.debian.org/debian/pool/main/z/zsh/zsh-static_4.3.17-1_sparc.deb",
+  "deb": "zsh-static_4.3.17-1_sparc.deb",
+  "release": "wheezy",
+  "arch": "sparc"
+ }
+}

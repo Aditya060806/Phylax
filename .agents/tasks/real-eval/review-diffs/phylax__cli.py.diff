@@ -1,0 +1,13 @@
+--- baseline/phylax/cli.py
++++ current/phylax/cli.py
+@@ -90,8 +90,8 @@
+     rows = dataset.read_manifest(MANIFEST)
+     print(f"{len(rows)} files in manifest")
+     errors = dataset.featurize(rows, root=ROOT, cache=ROOT / ".cache", workers=args.workers)
+-    for sha, err in list(errors.items())[:10]:
+-        print(f"  failed {sha[:12]}: {err}")
++    for sha, err in sorted(errors.items()):
++        print(f"  failed {sha}: {err}")
+     Xp, Xr, kept = dataset.load_matrices(rows, cache=ROOT / ".cache")
+     print(f"PHYLAX matrix {Xp.shape} ({Xp.nnz} non-zeros), raw baseline {Xr.shape}; {len(errors)} failures")
+     return 0

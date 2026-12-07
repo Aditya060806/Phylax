@@ -1,0 +1,12 @@
+test_run_harness_real_mode_reports_every_test
+test_import_end_to_end_is_reproducible
+test_unpack_with_status_reports_why
+test_twin_identical_to_selected_original_keeps_original_metadata
+test_import_groups_packed_by_unpacked_content
+test_benign_builds_are_not_packed
+test_run_harness_real_mode_reports_every_test: E           MemoryError
+test_import_end_to_end_is_reproducible: E       MemoryError
+test_unpack_with_status_reports_why: E                                    OSError: [WinError 1455] The paging file is too small for this operation to complete
+test_twin_identical_to_selected_original_keeps_original_metadata: E       SystemExit: 1 sample(s) could not be read or parsed (antivirus quarantine? memory?): nothing written; stop and report
+test_import_groups_packed_by_unpacked_content: E           MemoryError
+test_benign_builds_are_not_packed: E           MemoryError

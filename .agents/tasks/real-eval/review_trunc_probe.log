@@ -1,0 +1,3 @@
+file 1144 bytes (cut 0): bytes-parse [('TYPE.LOAD', 1144)] | list-parse [('TYPE.LOAD', 1144)]
+file 1044 bytes (cut 100): bytes-parse [('TYPE.LOAD', 1044)] | list-parse [('TYPE.LOAD', 1144)]
+file 544 bytes (cut 600): bytes-parse [('TYPE.LOAD', 544)] | list-parse [('TYPE.LOAD', 1144)]

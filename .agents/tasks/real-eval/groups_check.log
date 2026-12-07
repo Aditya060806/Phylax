@@ -1,0 +1,4 @@
+464 samples: 384 groups; identical to import_log.csv groups: True
+468 samples (+ the 4 ET_REL): 386 groups; ET_REL cluster ids [384, 385, 385, 385], shared with an imported sample: False
+ET_REL distances among themselves: [[0, 154, 167, 162], [154, 0, 60, 38], [167, 60, 0, 24], [162, 38, 24, 0]]
+ET_REL min distance to any imported sample: [182, 166, 188, 170]

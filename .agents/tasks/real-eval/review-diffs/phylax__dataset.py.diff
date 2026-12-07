@@ -1,0 +1,158 @@
+--- baseline/phylax/dataset.py
++++ current/phylax/dataset.py
+@@ -36,6 +36,8 @@
+           "family", "packed", "endian", "collected", "approval_ref", "first_seen"]
+ BIG_ENDIAN_CHIPS = {"mips", "ppc", "armeb", "sh4eb", "m68k", "sparc"}
+ LABELS = {"benign", "malicious"}
++DF_1_PIE = 0x08000000  # DT_FLAGS_1 bit the linker sets on position-independent executables
++NOT_ELF = "not an ELF file"
+ 
+ 
+ @dataclass
+@@ -84,11 +86,36 @@
+             w.writerow(asdict(r))
+ 
+ 
++def non_program_reason(binary) -> str | None:
++    """Why a parsed ELF file is not a program, or None when it is one.
++
++    Programs are static executables (ELF type EXEC), anything with a loader
++    (PT_INTERP), and static-PIE: ELF type DYN without a loader that the linker
++    marked DF_1_PIE, or that has no PT_DYNAMIC segment and a non-zero entry point
++    (UPX-packed static-PIE look like that). A shared library is also ELF type DYN
++    without a loader, but it carries PT_DYNAMIC (it cannot be loaded without one)
++    and no DF_1_PIE, so it is rejected, as are relocatable objects and core dumps."""
++    import lief
++
++    file_type = binary.header.file_type
++    types = lief.ELF.Header.FILE_TYPE
++    if file_type == types.EXEC or binary.has_interpreter:
++        return None
++    if file_type == types.DYN:
++        flags_1 = binary.get(lief.ELF.DynamicEntry.TAG.FLAGS_1)
++        if flags_1 is not None and flags_1.value & DF_1_PIE:
++            return None
++        if not binary.has(lief.ELF.Segment.TYPE.DYNAMIC) and binary.entrypoint != 0:
++            return None
++        return "shared library"
++    if file_type == types.REL:
++        return "relocatable object (ELF type REL), not a program"
++    return f"not a program (ELF type {file_type.name})"
++
++
+ def is_executable(sample) -> bool:
+-    """Programs only (static executables or programs with a loader), not shared libraries."""
+-    import lief
+-
+-    return sample.binary.header.file_type == lief.ELF.Header.FILE_TYPE.EXEC or sample.binary.has_interpreter
++    """Programs only (static executables, static-PIE, programs with a loader), not shared libraries."""
++    return non_program_reason(sample.binary) is None
+ 
+ 
+ def _package(p: Path) -> str:
+@@ -98,50 +125,73 @@
+     return base[:-4] if base.endswith(".elf") else base
+ 
+ 
+-def scan_dir(directory: str | os.PathLike, label: str, source: str, root: str | os.PathLike = ".",
+-             family: str = "", approval_ref: str = "") -> tuple[list[Row], list[str]]:
+-    """Ingest every ELF program under `directory`. Returns (rows, skipped reasons).
+-
+-    Malicious files must name the organiser approval that covers them."""
++def _check_label(label: str, approval_ref: str) -> None:
+     if label not in LABELS:
+         raise ValueError(f"label must be one of {LABELS}")
+     if label == "malicious" and not approval_ref.strip():
+         raise ValueError("malicious samples need --approval-ref (the organiser approval covering them)")
++
++
++def row_from_file(p: str | os.PathLike, label: str, source: str, root: str | os.PathLike = ".",
++                  family: str = "", approval_ref: str = "", collected: str = "") -> tuple[Row | None, str | None]:
++    """The manifest row for one file: (row, None), or (None, reason) when it is not
++    an ELF program. The reason is NOT_ELF for a file without the ELF magic, the
++    error text when the file cannot be read or ingested, else non_program_reason().
++
++    Malicious files must name the organiser approval that covers them; `collected`
++    defaults to today."""
++    _check_label(label, approval_ref)
+     from datetime import date
+ 
+     from .packing import detect
++    p = Path(p)
++    try:
++        with p.open("rb") as f:
++            if f.read(4) != b"\x7fELF":
++                return None, NOT_ELF
++        s = ingest(p)
++    except Exception as e:  # unsupported chip, corrupt header, ...
++        return None, str(e)
++    reason = non_program_reason(s.binary)
++    if reason is not None:
++        return None, reason
++    return Row(
++        sha256=s.sha256,
++        path=os.path.relpath(p, root).replace("\\", "/"),
++        chip=s.arch.name,
++        label=label,
++        source=source,
++        package=_package(p),
++        linkage="static" if s.static else "dynamic",
++        stripped=s.stripped,
++        size=s.size,
++        family=family.strip().lower(),
++        packed=detect(s.raw).packer,
++        endian="big" if s.big_endian else "little",
++        collected=collected or date.today().isoformat(),
++        approval_ref=approval_ref.strip(),
++    ), None
++
++
++def scan_dir(directory: str | os.PathLike, label: str, source: str, root: str | os.PathLike = ".",
++             family: str = "", approval_ref: str = "") -> tuple[list[Row], list[str]]:
++    """Ingest every ELF program under `directory`. Returns (rows, skipped reasons).
++
++    Malicious files must name the organiser approval that covers them."""
++    _check_label(label, approval_ref)
++    from datetime import date
++
+     today = date.today().isoformat()
+     rows, skipped = [], []
+     for p in sorted(Path(directory).rglob("*")):
+         if not p.is_file():
+             continue
+-        try:
+-            with p.open("rb") as f:
+-                if f.read(4) != b"\x7fELF":
+-                    continue
+-            s = ingest(p)
+-        except Exception as e:  # unsupported chip, corrupt header, ...
+-            skipped.append(f"{p.name}: {e}")
+-            continue
+-        if not is_executable(s):
+-            skipped.append(f"{p.name}: shared library")
+-            continue
+-        rows.append(Row(
+-            sha256=s.sha256,
+-            path=os.path.relpath(p, root).replace("\\", "/"),
+-            chip=s.arch.name,
+-            label=label,
+-            source=source,
+-            package=_package(p),
+-            linkage="static" if s.static else "dynamic",
+-            stripped=s.stripped,
+-            size=s.size,
+-            family=family.strip().lower(),
+-            packed=detect(s.raw).packer,
+-            endian="big" if s.big_endian else "little",
+-            collected=today,
+-            approval_ref=approval_ref.strip(),
+-        ))
++        row, reason = row_from_file(p, label, source, root=root, family=family,
++                                    approval_ref=approval_ref, collected=today)
++        if row is not None:
++            rows.append(row)
++        elif reason != NOT_ELF:
++            skipped.append(f"{p.name}: {reason}")
+     return rows, skipped
+ 
+ 

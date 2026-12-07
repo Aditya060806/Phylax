@@ -1,0 +1,1 @@
+{"verdict": "APPROVED", "summary": "All six fixes correct: family-stratified train-old/test-new split is leak-free (no group straddles, both families on both sides), no-exec gate clean, FEATURE_VERSION v8 + 462-file cache intact, public contracts preserved, nothing downloads or executes a sample.", "findings": []}

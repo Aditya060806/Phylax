@@ -1,0 +1,281 @@
+--- baseline/phylax/evaluation.py
++++ current/phylax/evaluation.py
+@@ -62,6 +62,18 @@
+     if np.unique(y).size < 2:
+         return float("nan")
+     return float(roc_auc_score(y, np.asarray(scores, dtype=float)))
++
++
++def own_threshold_detection(y, scores, q: float = 0.99) -> float:
++    """Share of positives scoring above the q-quantile of the SAME set's
++    negatives: the never-seen test's detection at a threshold taken from the
++    chip's own clean programs. NaN when either class is empty."""
++    y = np.asarray(y)
++    scores = np.asarray(scores, dtype=float)
++    neg, pos = scores[y == 0], scores[y == 1]
++    if neg.size == 0 or pos.size == 0:
++        return float("nan")
++    return float((pos > float(np.quantile(neg, q))).mean())
+ 
+ 
+ def bootstrap_ci(y, scores, metric_fn, n: int = 2000, seed: int = 1337, alpha: float = 0.05):
+@@ -160,16 +172,19 @@
+ 
+ 
+ def static_only_folds(y, groups, linkage, seed, n_splits=5):
+-    """Negatives = static-linkage benign only, plus all positives; grouped by
+-    package. Shows the detector is not merely spotting static linkage."""
++    """Static malware against static benign, grouped by package. Both classes
++    are static-linkage only, so linkage (static or dynamic) cannot separate
++    them: a pass is not merely spotting static linkage."""
+     sub = np.concatenate([np.flatnonzero((y == 0) & (linkage == "static")),
+-                          np.flatnonzero(y == 1)])
++                          np.flatnonzero((y == 1) & (linkage == "static"))])
+     return [(sub[tr], sub[te]) for tr, te in _sgkf(y[sub], groups[sub], seed, n_splits)]
+ 
+ 
+ def held_out_family_folds(y, groups, families, seed):
+     """For each family: train with it absent, test its positives against a
+-    held-out slice of benign. Pool across families."""
++    held-out slice of benign. Pool across families. Positives of other
++    families that share a near-copy group with the held-out family never
++    train, so no group sits on both sides."""
+     fams = sorted(set(families[y == 1]) - {""})
+     benign = np.flatnonzero(y == 0)
+     bgroups = groups[benign]
+@@ -181,8 +196,12 @@
+     folds = []
+     for i, fam in enumerate(fams):
+         btr, bte = bfolds[i % len(bfolds)]
+-        train = np.concatenate([benign[btr], np.flatnonzero((y == 1) & (families != fam))])
+-        test = np.concatenate([benign[bte], np.flatnonzero((y == 1) & (families == fam))])
++        test_pos = np.flatnonzero((y == 1) & (families == fam))
++        held = set(groups[test_pos].tolist())
++        cand = np.flatnonzero((y == 1) & (families != fam))
++        train_pos = cand[np.array([g not in held for g in groups[cand]], dtype=bool)] if cand.size else cand
++        train = np.concatenate([benign[btr], train_pos])
++        test = np.concatenate([benign[bte], test_pos])
+         folds.append((train, test))
+     return folds
+ 
+@@ -358,15 +377,33 @@
+ 
+ 
+ # --------------------------------------------------------- fold evaluation
+-def _pool_folds(X, folds, y_eval, chips, groups, *, cfg, seed, n_est=300):
++def _pool_folds(X, folds, y_eval, chips, groups, *, cfg, seed, n_est=300,
++                prune: bool = False, dropped: list | None = None):
+     """Fit a detector per fold, score its held-out rows, and return pooled
+     (y, score) plus the per-fold (y, score) pairs. Equal-per-chip weighting and
+-    sigmoid calibration are applied inside every PhylaxDetector.fit."""
++    sigmoid calibration are applied inside every PhylaxDetector.fit.
++
++    With prune set, a chip-leak pruner is fitted on the fold's training benign
++    only (benign as y_eval labels it), so no test row and no held-out chip
++    shapes the feature set; a fold whose training benign holds fewer than two
++    chips keeps every column. Each fold's dropped-column count is appended to
++    `dropped` when given."""
+     outs = []
++    y_arr = np.asarray(y_eval)
+     for tr, te in folds:
++        Xtr, Xte = X[tr], X[te]
++        if prune:
++            ben = tr[y_arr[tr] == 0]
++            n_drop = 0
++            if ben.size and len(set(chips[ben].tolist())) >= 2:
++                pr = ChipLeakPruner().fit(X[ben], chips[ben], seed=seed)
++                Xtr, Xte = pr.transform(Xtr), pr.transform(Xte)
++                n_drop = pr.n_dropped
++            if dropped is not None:
++                dropped.append(n_drop)
+         det = PhylaxDetector(cfg=cfg, blocks=None, prune=False, seed=seed, n_estimators=n_est)
+-        det.fit(X[tr], y_eval[tr], chips[tr], groups[tr])
+-        outs.append((np.asarray(y_eval[te]), det.predict_proba(X[te])))
++        det.fit(Xtr, y_eval[tr], chips[tr], groups[tr])
++        outs.append((np.asarray(y_eval[te]), det.predict_proba(Xte)))
+     if not outs:
+         return np.array([]), np.array([]), outs
+     return (np.concatenate([o[0] for o in outs]),
+@@ -534,17 +571,20 @@
+     chosen = LEAD
+     chosen_cols = _cols_for(cfg, chosen)
+ 
+-    print("[eval] chip-leak pruning (fit once on benign)")
++    print("[eval] chip-leak pruning: fitted inside every fold on its training benign; "
++          "one pruner fitted on all core benign for never-seen, chip-blindness and examples")
+     benign_idx = np.flatnonzero(y == 0)
+     pruner = ChipLeakPruner().fit(Xp_all[benign_idx][:, chosen_cols], chips[benign_idx], seed=seed)
+     Xp_sel = Xp_all[:, chosen_cols]
+     Xp_pruned = pruner.transform(Xp_sel)
+     n_dropped = pruner.n_dropped
++    fold_dropped = []
+ 
+     def run_test(folds, y_eval):
+         if not folds:
+             return _NAN_BLOCK, _NAN_BLOCK, (np.array([]), np.array([]))
+-        py, ps, _ = _pool_folds(Xp_pruned, folds, y_eval, chips, groups, cfg=cfg, seed=seed, n_est=n_estimators)
++        py, ps, _ = _pool_folds(Xp_sel, folds, y_eval, chips, groups, cfg=cfg, seed=seed, n_est=n_estimators,
++                                prune=True, dropped=fold_dropped)
+         by, bs, _ = _pool_folds(Xr_all, folds, y_eval, chips, groups, cfg=cfg, seed=seed, n_est=n_estimators)
+         return _metric_block(py, ps, seed, n_boot), _metric_block(by, bs, seed, n_boot), (py, ps)
+ 
+@@ -565,7 +605,8 @@
+     ph_rl, bl_rl, _ = run_test(rl_folds, y_shuf)
+ 
+     print("[eval] never-seen chips (trained on core chips only)")
+-    ns = _never_seen(full_rows, Xp_full, Xr_full, core, chosen_cols, pruner, cfg, seed, n_estimators)
++    ns = _never_seen(full_rows, Xp_full, Xr_full, core, chosen_cols, pruner, cfg, seed, n_estimators,
++                     n_boot=n_boot)
+ 
+     print("[eval] test 7/7: chip-blindness probe")
+     cb_chance, cb_blocks, cb_before, cb_after = _chip_blindness(
+@@ -583,7 +624,7 @@
+                       "stricter: MIPS and MIPSel held out together, x86 and x86-64 together, so no "
+                       "sibling of the test chip is in training."),
+                      ("static-only", ph_so, bl_so,
+-                      "malware against static benign only, so a pass is not just 'static = malicious'."),
++                      "static malware against static benign only, so linkage cannot separate them."),
+                      ("held-out-family", ph_hf, bl_hf,
+                       "each family tested with it absent from training: behaviour, not memorised families."),
+                      ("train-old/test-new", ph_tn, bl_tn,
+@@ -594,11 +635,12 @@
+                       "packed clean programs on both sides: packing alone must neither hide nor flag."),
+                      ("random-labels", ph_rl, bl_rl,
+                       "labels shuffled: a leak-free detector sits at chance (AUROC CI around 0.5).")],
+-                    cb_chance, cb_blocks, cb_before, cb_after, calib, examples, ns)
++                    cb_chance, cb_blocks, cb_before, cb_after, calib, examples, ns,
++                    fold_dropped=fold_dropped)
+     out_path = _as_path(out_path)
+     out_path.parent.mkdir(parents=True, exist_ok=True)
+     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+-    return _summary(self_test, chosen, n_dropped, ph_loao, str(out_path))
++    return _summary(self_test, chosen, n_dropped, ph_loao, str(out_path), fold_dropped=fold_dropped)
+ 
+ 
+ # --------------------------------------------------- chip-blindness + prune
+@@ -632,7 +674,8 @@
+     return chance, per_block, before, after
+ 
+ 
+-def _never_seen(full_rows, Xp_full, Xr_full, core, chosen_cols, pruner, cfg, seed, n_est):
++def _never_seen(full_rows, Xp_full, Xr_full, core, chosen_cols, pruner, cfg, seed, n_est,
++                n_boot=2000):
+     """Per never-seen chip: detection on its OWN malware at a 1%-false-alarm
+     threshold taken from its OWN benign, plus the realised false-alarm rate on
+     that benign. The detector trains on the core chips only.
+@@ -641,7 +684,10 @@
+     dict: ``chip``, ``n_benign``, ``n_malware`` and a ``(detection, false_alarm)``
+     tuple under ``"phylax"`` and ``"raw"``. ``detection`` is NaN when the chip
+     has no malware yet; both are NaN when it has no clean programs of its own, so
+-    no per-chip threshold can be set."""
++    no per-chip threshold can be set. ``"phylax_ci"``/``"raw_ci"`` hold the
++    detection's 95% bootstrap CI and ``"phylax_auroc"``/``"raw_auroc"`` an
++    ``(auroc, ci)`` pair, resampling that chip's own rows stratified by label;
++    NaN when the chip lacks either class."""
+     y, chips, groups = _arrays(full_rows)[:3]
+     split = never_seen_split(y, chips, core)
+     if split is None:
+@@ -669,6 +715,14 @@
+             else:
+                 detection = false_alarm = float("nan")
+             rec[name] = (detection, false_alarm)
++            if neg.size and pos.size:
++                yc = y_te[in_chip]
++                sc = scores[name][in_chip]
++                rec[f"{name}_ci"] = bootstrap_ci(yc, sc, own_threshold_detection, n=n_boot, seed=seed)
++                rec[f"{name}_auroc"] = (auroc(yc, sc), bootstrap_ci(yc, sc, auroc, n=n_boot, seed=seed))
++            else:
++                rec[f"{name}_ci"] = (float("nan"), float("nan"))
++                rec[f"{name}_auroc"] = (float("nan"), (float("nan"), float("nan")))
+         out.append(rec)
+     return out
+ 
+@@ -705,7 +759,8 @@
+ 
+ # ----------------------------------------------------------------- report
+ def _report(all_rows, cfg, self_test, chosen, n_dropped, ablation_lines, tests,
+-            cb_chance, cb_blocks, cb_before, cb_after, calib, examples, never_seen=None):
++            cb_chance, cb_blocks, cb_before, cb_after, calib, examples, never_seen=None,
++            fold_dropped=None):
+     L = ["# PHYLAX evaluation harness", ""]
+     if self_test:
+         L += ["```", *_BANNER, "```", ""]
+@@ -717,8 +772,15 @@
+           "architecture dominates and the benign:malicious imbalance is countered.",
+           "- Sigmoid-calibrated probabilities, so a \"94%\" verdict means about 94%.",
+           f"- Lead feature blocks: **{' + '.join(chosen)}** (chip-neutral by design).",
+-          f"- Chip-leak pruning: **{n_dropped}** column(s) dropped from the chosen blocks "
+-          "(any single feature that predicts the chip more than noise would).",
++          *([f"- Chip-leak pruning (any single feature that predicts the chip more than noise would "
++             "is dropped from the chosen blocks) is fitted inside every fold on that fold's training "
++             "benign only, so no test row or held-out chip shapes the feature set: "
++             f"**{min(fold_dropped)} to {max(fold_dropped)}** column(s) dropped over "
++             f"{len(fold_dropped)} folds. The never-seen test, example reasons and chip-blindness probe "
++             f"use one pruner fitted on all core-chip benign: **{n_dropped}** column(s) dropped."]
++            if fold_dropped else
++            [f"- Chip-leak pruning: **{n_dropped}** column(s) dropped from the chosen blocks "
++             "(any single feature that predicts the chip more than noise would)."]),
+           "- Raw-bytes baseline: the same detector on the 4096-dim raw-byte vector, with block "
+           "selection and pruning switched off.", ""]
+     if self_test:
+@@ -742,7 +804,9 @@
+           "`detection@1%FPR` reads as: at a threshold where about 1% of this chip's clean programs "
+           "alarm, what share of its malware is caught. The false-alarm column is the realised share of "
+           "that chip's own benign above that threshold -- a real per-chip false-alarm rate on its own "
+-          "clean programs, not one borrowed from the core chips.", ""]
++          "clean programs, not one borrowed from the core chips. CIs are 2000 bootstrap resamples of "
++          "that chip's own benign and malware, stratified by label; with n clean programs the "
++          "false-alarm rate moves in steps of 1/n.", ""]
+     if self_test:
+         L += ["_SELF-TEST (synthetic positives): the detection column is plumbing; the false-alarm "
+               "column is measured on real benign programs._", ""]
+@@ -750,14 +814,24 @@
+         L += ["_No never-seen-chip data in the manifest yet._", ""]
+     else:
+         L += ["| chip | benign | malware | PHYLAX detection@1%FPR | PHYLAX false-alarm "
+-              "| raw-bytes detection@1%FPR | raw-bytes false-alarm |",
+-              "|---|---|---|---|---|---|---|"]
++              "| raw-bytes detection@1%FPR | raw-bytes false-alarm "
++              "| PHYLAX detection 95% CI | PHYLAX AUROC [95% CI] "
++              "| raw-bytes detection 95% CI | raw-bytes AUROC [95% CI] |",
++              "|---|---|---|---|---|---|---|---|---|---|---|"]
++        nan2 = (float("nan"), float("nan"))
+         notes = []
+         for rec in never_seen:
+             pdet, pfar = rec["phylax"]
+             rdet, rfar = rec["raw"]
++            extra = []
++            for name in ("phylax", "raw"):
++                lo, hi = rec.get(f"{name}_ci", nan2)
++                a, a_ci = rec.get(f"{name}_auroc", (float("nan"), nan2))
++                extra.append(f"[{_pct(lo)}, {_pct(hi)}]")
++                extra.append(f"{_m(a)} {_ci(a_ci)}")
+             L.append(f"| {rec['chip']} | {rec['n_benign']} | {rec['n_malware']} | "
+-                     f"{_pct(pdet)} | {_pct(pfar)} | {_pct(rdet)} | {_pct(rfar)} |")
++                     f"{_pct(pdet)} | {_pct(pfar)} | {_pct(rdet)} | {_pct(rfar)} | "
++                     + " | ".join(extra) + " |")
+             if rec["n_benign"] == 0:
+                 notes.append(f"- **{rec['chip']}**: no clean programs of its own in the corpus yet, so "
+                              "no per-chip false-alarm threshold can be set; its detection and false-alarm "
+@@ -810,13 +884,19 @@
+ 
+ 
+ # ----------------------------------------------------------------- summary
+-def _summary(self_test, chosen, n_dropped, ph_loao, out_path):
++def _summary(self_test, chosen, n_dropped, ph_loao, out_path, fold_dropped=None):
++    """Console summary. The fold tests (LOAO included) prune inside every fold, so
++    their per-fold range is printed apart from the all-core pruner's count."""
+     lines = []
+     if self_test:
+         lines += _BANNER
++    all_core = (f"{n_dropped} by the pruner fitted on all core-chip benign "
++                "(never-seen, chip-blindness, examples)")
++    dropped = (f"{min(fold_dropped)} to {max(fold_dropped)} per fold in the fold tests (LOAO included), "
++               f"pruned on each fold's training benign; {all_core}" if fold_dropped else all_core)
+     lines += [
+         f"Report written to {out_path}",
+-        f"Chosen blocks: {' + '.join(chosen)}; chip-leak columns dropped: {n_dropped}",
++        f"Chosen blocks: {' + '.join(chosen)}; chip-leak columns dropped: {dropped}",
+         f"LOAO detection@1%FPR = {_m(ph_loao[0])} {_ci(ph_loao[1])}, "
+         f"AUROC = {_m(ph_loao[2])} {_ci(ph_loao[3])}",
+     ]

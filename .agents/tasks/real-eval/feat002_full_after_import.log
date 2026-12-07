@@ -1,0 +1,363 @@
+..........................F........FFF..........F...F................... [ 87%]
+..........                                                               [100%]
+================================== FAILURES ===================================
+________________ test_run_harness_real_mode_reports_every_test ________________
+
+tmp_path = WindowsPath('C:/Users/Aditya Pandey/AppData/Local/Temp/pytest-of-Aditya Pandey/pytest-188/test_run_harness_real_mode_rep0')
+
+    def test_run_harness_real_mode_reports_every_test(tmp_path):
+        import dataclasses
+        rows, Xp, Xr = _tiny_benign([(f"p{i}", "static") for i in range(10)], ARCHS + ["sh4"])
+        Xp_pos, Xr_pos, pos = evaluation.synthetic_self_test_set(Xp, Xr, rows, TINY, seed=1337)
+        real = []
+        for i, r in enumerate(pos):
+            # rows 4k and 4k+1 (one of each family) share one near-copy group
+            pkg = f"mb-pair-{i // 4:03d}" if i % 4 < 2 else f"mb-solo-{i:04d}"
+            real.append(dataclasses.replace(r, sha256=f"mal-{i:04d}", source="malwarebazaar",
+                                            approval_ref="test", package=pkg))
+        out = tmp_path / "eval.md"
+>       summary = evaluation.run_harness(list(rows) + real, sparse.vstack([Xp, Xp_pos]).tocsr(),
+                                         sparse.vstack([Xr, Xr_pos]).tocsr(), cfg=TINY, out_path=out,
+                                         seed=1337, n_estimators=30, n_boot=100)
+
+tests\test_evaluation.py:376: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+phylax\evaluation.py:540: in run_harness
+    return _run(rows, Xp, Xr, cfg, out_path, seed, self_test, n_estimators, n_boot)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+phylax\evaluation.py:594: in _run
+    ph_isa, bl_isa, _ = run_test(leave_isa_family_out_folds(chips), y)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+phylax\evaluation.py:586: in run_test
+    py, ps, _ = _pool_folds(Xp_sel, folds, y_eval, chips, groups, cfg=cfg, seed=seed, n_est=n_estimators,
+phylax\evaluation.py:405: in _pool_folds
+    det.fit(Xtr, y_eval[tr], chips[tr], groups[tr])
+phylax\model.py:270: in fit
+    self.model_.fit(Xp[model_idx], y[model_idx], sample_weight=weights[model_idx])
+.venv\Lib\site-packages\lightgbm\sklearn.py:1704: in fit
+    super().fit(
+.venv\Lib\site-packages\lightgbm\sklearn.py:1171: in fit
+    self._Booster = train(
+.venv\Lib\site-packages\lightgbm\engine.py:349: in train
+    booster.model_from_string(booster.model_to_string()).free_dataset()
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\lightgbm\basic.py:4709: in model_to_string
+    string_buffer = ctypes.create_string_buffer(buffer_len)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+init = 1048576, size = None
+
+    def create_string_buffer(init, size=None):
+        """create_string_buffer(aBytes) -> character array
+        create_string_buffer(anInteger) -> character array
+        create_string_buffer(aBytes, anInteger) -> character array
+        """
+        if isinstance(init, bytes):
+            if size is None:
+                size = len(init)+1
+            _sys.audit("ctypes.create_string_buffer", init, size)
+            buftype = c_char * size
+            buf = buftype()
+            buf.value = init
+            return buf
+        elif isinstance(init, int):
+            _sys.audit("ctypes.create_string_buffer", None, init)
+            buftype = c_char * init
+>           buf = buftype()
+                  ^^^^^^^^^
+E           MemoryError
+
+C:\Users\Aditya Pandey\AppData\Local\Programs\Python\Python312\Lib\ctypes\__init__.py:65: MemoryError
+---------------------------- Captured stdout call -----------------------------
+[eval] block ablation (reported only; blocks are pre-registered)
+[eval] chip-leak pruning: fitted inside every fold on its training benign; one pruner fitted on all core benign for never-seen, chip-blindness and examples
+[eval] test 1/7: LOAO
+[eval] test 1b: leave-one-ISA-family-out
+___________________ test_import_end_to_end_is_reproducible ____________________
+
+bins = WindowsPath('D:/Endeavors/Coding/Projects/Phylax/samples/benign_bin')
+
+    def test_import_end_to_end_is_reproducible(bins):
+        x64 = (bins / "syscall_probe-x86_64.elf").read_bytes()
+        samples = [
+            ("mirai", (bins / "syscall_probe-arm.elf").read_bytes(), "2025-01-10", "2026-12-01"),
+            ("tsunami", x64, "2025-02-11", "2026-12-02"),
+>           ("gafgyt", _flip_text_byte(x64), "2025-03-12", "2026-12-03"),               # near-copy of the tsunami one
+                       ^^^^^^^^^^^^^^^^^^^^
+            ("mozi", synthetic_elf64(3, 0x1000, flags_1=dataset.DF_1_PIE), "2025-04-13", "2026-12-04"),  # static-PIE
+            ("tsunami", synthetic_elf64(1, 0), "2025-05-14", "2026-12-05"),            # relocatable object
+            ("mirai", synthetic_elf64(2, 0x1000, machine=21), "2025-06-15", "2026-12-06"),  # PPC64
+        ]
+
+tests\test_import_bazaar.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = <[MemoryError() raised in repr()] bytes object at 0x2277c5ac040>
+
+    def _flip_text_byte(raw: bytes) -> bytes:
+        b = parse_elf(raw)
+        text = b.get_section(".text")
+        out = bytearray(raw)
+        out[text.offset + text.size // 2] ^= 0xFF
+>       return bytes(out)
+               ^^^^^^^^^^
+E       MemoryError
+
+tests\test_import_bazaar.py:69: MemoryError
+_____________________ test_unpack_with_status_reports_why _____________________
+
+bins = WindowsPath('D:/Endeavors/Coding/Projects/Phylax/samples/benign_bin')
+
+    def test_unpack_with_status_reports_why(bins):
+        upx = _upx_path()
+        files = sorted((ROOT / "samples" / "benign" / "upx").rglob("*__upx"))
+        if upx is None or not files:
+            pytest.skip("needs upx and the UPX-packed clean programs (scripts/pack_benign.py)")
+        packed = min(files, key=lambda p: p.stat().st_size).read_bytes()
+        assert import_bazaar.unpack_with_status(upx, (bins / "syscall_probe-arm.elf").read_bytes()) == (None, "not packed")
+        assert import_bazaar.unpack_with_status(None, packed) == (None, "no upx")
+>       out, status = import_bazaar.unpack_with_status(upx, packed)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_import_bazaar.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts\import_bazaar.py:127: in unpack_with_status
+    r = subprocess.run([upx, "-d", "-q", "-o", "out", "in"], cwd=tmp, capture_output=True,
+C:\Users\Aditya Pandey\AppData\Local\Programs\Python\Python312\Lib\subprocess.py:548: in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\Aditya Pandey\AppData\Local\Programs\Python\Python312\Lib\subprocess.py:1026: in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Popen: returncode: None args: ['D:\\Endeavors\\Coding\\Projects\\Phylax\\to...>
+args = 'D:\\Endeavors\\Coding\\Projects\\Phylax\\tools\\upx\\upx.exe -d -q -o out in'
+executable = None, preexec_fn = None, close_fds = False, pass_fds = ()
+cwd = 'D:\\Endeavors\\Coding\\Projects\\Phylax\\.scratch\\unpack-c4ir7qwg'
+env = None, startupinfo = <subprocess.STARTUPINFO object at 0x0000022778569E50>
+creationflags = 0, shell = False, p2cread = Handle(2384), p2cwrite = -1
+c2pread = 11, c2pwrite = Handle(2840), errread = 12, errwrite = Handle(1316)
+unused_restore_signals = True, unused_gid = None, unused_gids = None
+unused_uid = None, unused_umask = -1, unused_start_new_session = False
+unused_process_group = -1
+
+    def _execute_child(self, args, executable, preexec_fn, close_fds,
+                       pass_fds, cwd, env,
+                       startupinfo, creationflags, shell,
+                       p2cread, p2cwrite,
+                       c2pread, c2pwrite,
+                       errread, errwrite,
+                       unused_restore_signals,
+                       unused_gid, unused_gids, unused_uid,
+                       unused_umask,
+                       unused_start_new_session, unused_process_group):
+        """Execute program (MS Windows version)"""
+    
+        assert not pass_fds, "pass_fds not supported on Windows."
+    
+        if isinstance(args, str):
+            pass
+        elif isinstance(args, bytes):
+            if shell:
+                raise TypeError('bytes args is not allowed on Windows')
+            args = list2cmdline([args])
+        elif isinstance(args, os.PathLike):
+            if shell:
+                raise TypeError('path-like args is not allowed when '
+                                'shell is true')
+            args = list2cmdline([args])
+        else:
+            args = list2cmdline(args)
+    
+        if executable is not None:
+            executable = os.fsdecode(executable)
+    
+        # Process startup details
+        if startupinfo is None:
+            startupinfo = STARTUPINFO()
+        else:
+            # bpo-34044: Copy STARTUPINFO since it is modified above,
+            # so the caller can reuse it multiple times.
+            startupinfo = startupinfo.copy()
+    
+        use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
+        if use_std_handles:
+            startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
+            startupinfo.hStdInput = p2cread
+            startupinfo.hStdOutput = c2pwrite
+            startupinfo.hStdError = errwrite
+    
+        attribute_list = startupinfo.lpAttributeList
+        have_handle_list = bool(attribute_list and
+                                "handle_list" in attribute_list and
+                                attribute_list["handle_list"])
+    
+        # If we were given an handle_list or need to create one
+        if have_handle_list or (use_std_handles and close_fds):
+            if attribute_list is None:
+                attribute_list = startupinfo.lpAttributeList = {}
+            handle_list = attribute_list["handle_list"] = \
+                list(attribute_list.get("handle_list", []))
+    
+            if use_std_handles:
+                handle_list += [int(p2cread), int(c2pwrite), int(errwrite)]
+    
+            handle_list[:] = self._filter_handle_list(handle_list)
+    
+            if handle_list:
+                if not close_fds:
+                    warnings.warn("startupinfo.lpAttributeList['handle_list'] "
+                                  "overriding close_fds", RuntimeWarning)
+    
+                # When using the handle_list we always request to inherit
+                # handles but the only handles that will be inherited are
+                # the ones in the handle_list
+                close_fds = False
+    
+        if shell:
+            startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
+            startupinfo.wShowWindow = _winapi.SW_HIDE
+            if not executable:
+                # gh-101283: without a fully-qualified path, before Windows
+                # checks the system directories, it first looks in the
+                # application directory, and also the current directory if
+                # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
+                # to avoid executing unqualified "cmd.exe".
+                comspec = os.environ.get('ComSpec')
+                if not comspec:
+                    system_root = os.environ.get('SystemRoot', '')
+                    comspec = os.path.join(system_root, 'System32', 'cmd.exe')
+                    if not os.path.isabs(comspec):
+                        raise FileNotFoundError('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                if os.path.isabs(comspec):
+                    executable = comspec
+            else:
+                comspec = executable
+    
+            args = '{} /c "{}"'.format (comspec, args)
+    
+        if cwd is not None:
+            cwd = os.fsdecode(cwd)
+    
+        sys.audit("subprocess.Popen", executable, args, cwd, env)
+    
+        # Start the process
+        try:
+>           hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                                     # no special security
+                                     None, None,
+                                     int(not close_fds),
+                                     creationflags,
+                                     env,
+                                     cwd,
+                                     startupinfo)
+E                                    OSError: [WinError 1455] The paging file is too small for this operation to complete
+
+C:\Users\Aditya Pandey\AppData\Local\Programs\Python\Python312\Lib\subprocess.py:1538: OSError
+______ test_twin_identical_to_selected_original_keeps_original_metadata _______
+
+    def test_twin_identical_to_selected_original_keeps_original_metadata():
+        upx, pair = _upx_path(), _benign_upx_pair()
+        if upx is None or pair is None:
+            pytest.skip("needs upx and a UPX-packed clean program with its original")
+        samples = [("mirai", pair[0].read_bytes(), "2025-07-01", "2026-12-01"),
+                   ("gafgyt", pair[1].read_bytes(), "2024-03-02", "2026-12-02")]
+        with project_scratch("test-import-") as tmp:
+            zips, out, man = tmp / "zips", tmp / "out", tmp / "manifest.csv"
+            p_sha, o_sha = _provenance(zips, samples)
+>           assert import_bazaar.main(["--zips", str(zips), "--out", str(out), "--manifest", str(man),
+                                       "--upx", upx]) == 0
+
+tests\test_import_bazaar.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts\import_bazaar.py:260: in main
+    _stop(fatal, f"{len(fatal)} sample(s) could not be read or parsed (antivirus quarantine? "
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+lines = ['61781806ad3650b0b9d2b3fc6971e2bffdca967af1a95375abd0578bafff14fb D:\\Endeavors\\Coding\\Projects\\Phylax\\.scratch\\...\61781806ad3650b0b9d2b3fc6971e2bffdca967af1a95375abd0578bafff14fb.zip: MemoryError: Unable to allocate output buffer.']
+message = '1 sample(s) could not be read or parsed (antivirus quarantine? memory?): nothing written; stop and report'
+
+    def _stop(lines: list[str], message: str) -> None:
+        for line in lines:
+            print(f"  {line}")
+>       sys.exit(message)
+E       SystemExit: 1 sample(s) could not be read or parsed (antivirus quarantine? memory?): nothing written; stop and report
+
+scripts\import_bazaar.py:201: SystemExit
+---------------------------- Captured stdout call -----------------------------
+  61781806ad3650b0b9d2b3fc6971e2bffdca967af1a95375abd0578bafff14fb D:\Endeavors\Coding\Projects\Phylax\.scratch\test-import-75okxk8u\zips\gafgyt\61781806ad3650b0b9d2b3fc6971e2bffdca967af1a95375abd0578bafff14fb.zip: MemoryError: Unable to allocate output buffer.
+________________ test_import_groups_packed_by_unpacked_content ________________
+
+    @pytest.mark.skipif(_upx_path() is None, reason="upx not available (tools/upx/upx.exe or PATH)")
+    def test_import_groups_packed_by_unpacked_content():
+        """Acceptance (FEAT-003): import groups on UNPACKED content. A packed clean
+        program's unpacked bytes digest-cluster with the original at GROUP_DISTANCE,
+        while the packed stub's own digest does not."""
+        pairs = _packed_with_original()
+        if not pairs:
+            pytest.skip("no UPX-packed clean programs with an unpacked original in the manifest")
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import import_bazaar  # noqa: E402  (imports phylax cleanly; exposes unpack())
+    
+        upx = _upx_path()
+        checked = 0
+        for packed, original in pairs[:3]:
+            packed_raw = packed.read_bytes()
+>           original_raw = original.read_bytes()
+                           ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_neardup.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('D:/Endeavors/Coding/Projects/Phylax/samples/benign/debian/aarch64/busybox-static__busybox')
+
+    def read_bytes(self):
+        """
+        Open the file in bytes mode, read it, and close the file.
+        """
+        with self.open(mode='rb') as f:
+>           return f.read()
+                   ^^^^^^^^
+E           MemoryError
+
+C:\Users\Aditya Pandey\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1020: MemoryError
+______________________ test_benign_builds_are_not_packed ______________________
+
+bins = WindowsPath('D:/Endeavors/Coding/Projects/Phylax/samples/benign_bin')
+
+    def test_benign_builds_are_not_packed(bins):
+        for p in bins.glob("*.elf"):
+>           assert packing.detect(p.read_bytes()).packer == "none", p.name
+                                  ^^^^^^^^^^^^^^
+
+tests\test_packing.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('D:/Endeavors/Coding/Projects/Phylax/samples/benign_bin/syscall_probe-aarch64.elf')
+
+    def read_bytes(self):
+        """
+        Open the file in bytes mode, read it, and close the file.
+        """
+        with self.open(mode='rb') as f:
+>           return f.read()
+                   ^^^^^^^^
+E           MemoryError
+
+C:\Users\Aditya Pandey\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1020: MemoryError
+============================== warnings summary ===============================
+tests/test_evaluation.py::test_random_labels_auroc_ci_includes_half
+tests/test_evaluation.py::test_random_labels_auroc_ci_includes_half
+  D:\Endeavors\Coding\Projects\Phylax\.venv\Lib\site-packages\sklearn\model_selection\_split.py:812: UserWarning: The least populated class in y has only 4 members, which is less than n_splits=5.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_evaluation.py::test_run_harness_real_mode_reports_every_test
+FAILED tests/test_import_bazaar.py::test_import_end_to_end_is_reproducible - ...
+FAILED tests/test_import_bazaar.py::test_unpack_with_status_reports_why - OSE...
+FAILED tests/test_import_bazaar.py::test_twin_identical_to_selected_original_keeps_original_metadata
+FAILED tests/test_neardup.py::test_import_groups_packed_by_unpacked_content
+FAILED tests/test_packing.py::test_benign_builds_are_not_packed - MemoryError
+6 failed, 76 passed, 2 warnings in 314.17s (0:05:14)

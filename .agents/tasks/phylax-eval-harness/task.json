@@ -1,0 +1,7 @@
+{
+  "task_id": "task-phylax-eval-harness",
+  "task_description": "Build the PHYLAX evaluation harness + LightGBM model + raw-bytes baseline + chip-leak pruning, validated end-to-end on the current clean-only manifest via a clearly-labelled SYNTHETIC placeholder positive set (self-test). Add a `phylax eval` CLI command that runs seven tests (LOAO, static-only, held-out-family, train-old/test-new, packed-vs-unpacked, random-labels, chip-blindness), each with detection@1%FPR and AUROC plus 95% CIs and a raw-bytes baseline comparison, applies sigmoid calibration and equal per-chip weighting, executes a reproducible chip-leak pruning step, and writes reports/eval.md. No feature-extraction changes (FEATURE_VERSION stays v8). Once organiser-approved malware is added to data/manifest.csv, only a feature rebuild (phylax build) + rerun of the same command is needed, with no code change.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}

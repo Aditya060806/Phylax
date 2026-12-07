@@ -1,0 +1,34 @@
+479 samples read, 464 imported, 15 excluded
+  excluded   4: relocatable object (ELF type REL), not a program
+  excluded   8: unsupported architecture: ARCH.PPC64 (64-bit)
+  excluded   3: unsupported architecture: ARCH.SPARCV9 (64-bit)
+unpack outcomes for 79 packed samples (family, packer, status):
+    3  gafgyt   upx           failed: upx: in: NotPackedException: not packed by UPX
+   25  gafgyt   upx           ok
+    2  gafgyt   upx-tampered  ok
+   14  mirai    upx           ok
+    2  mirai    upx-tampered  failed: upx: in: CantUnpackException: header corrupted 1
+    1  mirai    upx-tampered  ok
+   15  mozi     upx-tampered  failed: upx: in: CantUnpackException: header corrupted 1
+    3  tsunami  upx           ok
+   14  tsunami  upx-tampered  ok
+unpacked twins: 52 written; not written: 7 identical to a selected original, 0 identical to another sample's twin, 0 dropped
+384 near-copy groups over 464 samples; 19 groups (59 samples) mix MalwareBazaar families
+label QA: 186 ok, 97 mismatch, 181 unclear (flagged, not dropped) -> samples\malicious\bazaar_elf\label_qa.csv
+
+  chip         gafgyt    mirai     mozi  tsunami    total
+  aarch64          20       20        0        7       47
+  arm              21       22        6       24       73
+  m68k             11       11        0        3       25
+  mips             12       13       10        7       42
+  mipsel           35       36        6        8       85
+  ppc              33       22        0        3       58
+  sh4              11       10        0        4       25
+  sparc            12        9        0        1       22
+  x86              24       21        0       17       62
+  x86_64           28       22        0       27       77
+
+manifest data\manifest.csv: 516 MalwareBazaar rows (0 new, 516 replaced, 0 earlier rows removed); 486 other rows untouched
+per-sample decisions -> samples\malicious\bazaar_elf\import_log.csv
+
+Next:  phylax build   then   phylax eval
