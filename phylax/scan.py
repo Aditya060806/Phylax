@@ -28,5 +28,7 @@ def scan_sample(sample, lifted) -> dict:
         "syscalls": dict(Counter(lifted.syscalls).most_common()),
         "unresolved_syscall_sites": lifted.unknown_syscall_sites,
         "string_evidence": {k: v for k, v in evidence.items() if v},
-        "verdict": None,  # filled in once the model is trained (weeks 4-5)
+        # Deliberately no verdict: there is no saved model and no pre-registered
+        # threshold to apply to a single file, so scan reports evidence only.
+        "verdict": None,
     }

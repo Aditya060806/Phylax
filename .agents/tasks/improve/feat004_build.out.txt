@@ -1,0 +1,6 @@
+1121 files in manifest
+  features 25/79
+  features 50/79
+  features 75/79
+  features 79/79
+PHYLAX matrix (1121, 69702) (4122046 non-zeros), raw baseline (1121, 4096); 0 failures

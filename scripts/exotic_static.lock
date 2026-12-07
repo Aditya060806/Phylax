@@ -15,11 +15,27 @@
   "release": "unstable",
   "arch": "m68k"
  },
+ "m68k/catatonit": {
+  "sha256": "c05ccc54e759e05f3ec9933a3f8f176afe5b8c6f7271699345570e4aa8d7762e",
+  "size": 214048,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/c/catatonit/catatonit_0.2.1-2+b30_m68k.deb",
+  "deb": "catatonit_0.2.1-2+b30_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
  "m68k/cdebootstrap-static": {
   "sha256": "1748ee596247998fda739eca8053a8ffbb22d7649b84488d52edb6078bbec207",
   "size": 458272,
   "url": "https://deb.debian.org/debian-ports/pool-m68k/main/c/cdebootstrap/cdebootstrap-static_0.7.9+nmu1_m68k.deb",
   "deb": "cdebootstrap-static_0.7.9+nmu1_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
+ "m68k/chkrootkit": {
+  "sha256": "50e0c3a2f2bf32073f2576f4fbce702a33f93deffbe3003d64281ce1df14c0ed",
+  "size": 269684,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/c/chkrootkit/chkrootkit_0.59-2_m68k.deb",
+  "deb": "chkrootkit_0.59-2_m68k.deb",
   "release": "unstable",
   "arch": "m68k"
  },
@@ -31,11 +47,27 @@
   "release": "unstable",
   "arch": "m68k"
  },
+ "m68k/fgetty": {
+  "sha256": "e5a4b65181e18f5571baaadac12acc802565d1d23319f8a7b080f60e4df37583",
+  "size": 17036,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/f/fgetty/fgetty_0.7-12_m68k.deb",
+  "deb": "fgetty_0.7-12_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
  "m68k/gpgv-static": {
   "sha256": "4d475ef28d69cad6ba2be6423ec0d677c593da167a35067e221f07c81903da59",
   "size": 955540,
   "url": "https://deb.debian.org/debian-ports/pool-m68k/main/g/gnupg2/gpgv-static_2.4.9-9_m68k.deb",
   "deb": "gpgv-static_2.4.9-9_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
+ "m68k/integrit": {
+  "sha256": "fe950aaf5a37754c08520d0381b386277b43cb0ee78330dbd8584d070d993df4",
+  "size": 369976,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/i/integrit/integrit_4.1-8_m68k.deb",
+  "deb": "integrit_4.1-8_m68k.deb",
   "release": "unstable",
   "arch": "m68k"
  },
@@ -47,11 +79,43 @@
   "release": "unstable",
   "arch": "m68k"
  },
+ "m68k/runit": {
+  "sha256": "a31b707f8ccea18f130fb790a233edbe9d813ebc1ac589ffa74751730ad44f91",
+  "size": 133128,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/r/runit/runit_2.3.1-6_m68k.deb",
+  "deb": "runit_2.3.1-6_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
  "m68k/sash": {
   "sha256": "5f7a01d9306034773efd82478a26b0e502355b64f3251d3a29c203c3770367e4",
   "size": 369144,
   "url": "https://deb.debian.org/debian-ports/pool-m68k/main/s/sash/sash_3.8-7+b30_m68k.deb",
   "deb": "sash_3.8-7+b30_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
+ "m68k/tini": {
+  "sha256": "a6f80aa52b58d9771c73292f06dfa0b9391355269e7295284eb089b7480c4abb",
+  "size": 9280,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/t/tini/tini_0.19.0-6_m68k.deb",
+  "deb": "tini_0.19.0-6_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
+ "m68k/tini-static": {
+  "sha256": "e901a394b33213e8601d4cbff96f512dc856ac85ccf349c0d349a94312e5c82b",
+  "size": 213180,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/t/tini/tini-static_0.19.0-6_m68k.deb",
+  "deb": "tini-static_0.19.0-6_m68k.deb",
+  "release": "unstable",
+  "arch": "m68k"
+ },
+ "m68k/tsocks": {
+  "sha256": "397c34724610eb49b3bf517a50ace4b716c695319ea9027c0139f7d00e114282",
+  "size": 218888,
+  "url": "https://deb.debian.org/debian-ports/pool-m68k/main/t/tsocks/tsocks_1.8beta5+ds1-5_m68k.deb",
+  "deb": "tsocks_1.8beta5+ds1-5_m68k.deb",
   "release": "unstable",
   "arch": "m68k"
  },
@@ -79,11 +143,27 @@
   "release": "unstable",
   "arch": "sh4"
  },
+ "sh4/catatonit": {
+  "sha256": "c18e173ea300eef76d87c848e8b258a8a956ea2b7e2145555bae4a50f57f5626",
+  "size": 242600,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/c/catatonit/catatonit_0.2.1-2+b30_sh4.deb",
+  "deb": "catatonit_0.2.1-2+b30_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
  "sh4/cdebootstrap-static": {
   "sha256": "742add3e9ac8661377a77515c094bcd98d7af9d0b4039d33da3483edf60749f6",
   "size": 499160,
   "url": "https://deb.debian.org/debian-ports/pool-sh4/main/c/cdebootstrap/cdebootstrap-static_0.7.9+nmu1_sh4.deb",
   "deb": "cdebootstrap-static_0.7.9+nmu1_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
+ "sh4/chkrootkit": {
+  "sha256": "2c052b844a315e83056b5ec6e681ed9ab47906be6bef433b0ea141216ba1bf70",
+  "size": 287372,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/c/chkrootkit/chkrootkit_0.59-2_sh4.deb",
+  "deb": "chkrootkit_0.59-2_sh4.deb",
   "release": "unstable",
   "arch": "sh4"
  },
@@ -95,11 +175,27 @@
   "release": "unstable",
   "arch": "sh4"
  },
+ "sh4/fgetty": {
+  "sha256": "b626e53e972c27f7da0fcc1072a750e1cc8bcc067454b44823f66cd71a409bd9",
+  "size": 18144,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/f/fgetty/fgetty_0.7-12_sh4.deb",
+  "deb": "fgetty_0.7-12_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
  "sh4/gpgv-static": {
   "sha256": "f2ac9bee4b648bf1086d6b6489b741229198487c22e97cf7b4f32229a160fe3c",
   "size": 1176736,
   "url": "https://deb.debian.org/debian-ports/pool-sh4/main/g/gnupg2/gpgv-static_2.4.9-9_sh4.deb",
   "deb": "gpgv-static_2.4.9-9_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
+ "sh4/integrit": {
+  "sha256": "4c311db2fd858447c8825ab55202d8f9ed7d8316641252a3b8b1b686e422e6cb",
+  "size": 393000,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/i/integrit/integrit_4.1-8_sh4.deb",
+  "deb": "integrit_4.1-8_sh4.deb",
   "release": "unstable",
   "arch": "sh4"
  },
@@ -111,11 +207,43 @@
   "release": "unstable",
   "arch": "sh4"
  },
+ "sh4/runit": {
+  "sha256": "fbc67c31599fb89046f832baa5becadc7b9f6fdfcffae2b4a823feb16caea024",
+  "size": 139652,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/r/runit/runit_2.3.1-6_sh4.deb",
+  "deb": "runit_2.3.1-6_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
  "sh4/sash": {
   "sha256": "6ccce17b47e3e11e268cdb0cf1dab9d222dbdcf462dd3e111e40a25cc091ff9b",
   "size": 426672,
   "url": "https://deb.debian.org/debian-ports/pool-sh4/main/s/sash/sash_3.8-7+b30_sh4.deb",
   "deb": "sash_3.8-7+b30_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
+ "sh4/tini": {
+  "sha256": "3aa2e8feca79391084bd9be9a45a80d0f06566e060925fde9c317276cc1ac660",
+  "size": 10224,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/t/tini/tini_0.19.0-6_sh4.deb",
+  "deb": "tini_0.19.0-6_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
+ "sh4/tini-static": {
+  "sha256": "2347670ef602fed1f06245db33595712324c46eb0d655a905e66cd2ff840d191",
+  "size": 241132,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/t/tini/tini-static_0.19.0-6_sh4.deb",
+  "deb": "tini-static_0.19.0-6_sh4.deb",
+  "release": "unstable",
+  "arch": "sh4"
+ },
+ "sh4/tsocks": {
+  "sha256": "71786582887b79a19b8271bb2ea36bb7a2907af26a71bffdf6cee48f406231d2",
+  "size": 246240,
+  "url": "https://deb.debian.org/debian-ports/pool-sh4/main/t/tsocks/tsocks_1.8beta5+ds1-5_sh4.deb",
+  "deb": "tsocks_1.8beta5+ds1-5_sh4.deb",
   "release": "unstable",
   "arch": "sh4"
  },
@@ -151,11 +279,35 @@
   "release": "wheezy",
   "arch": "sparc"
  },
+ "sparc/chkrootkit": {
+  "sha256": "00921cf78e6decb78c9e41c665a09132658b7439061887a9ced655c0dac4171b",
+  "size": 338096,
+  "url": "https://archive.debian.org/debian/pool/main/c/chkrootkit/chkrootkit_0.49-4.1+deb7u2_sparc.deb",
+  "deb": "chkrootkit_0.49-4.1+deb7u2_sparc.deb",
+  "release": "wheezy",
+  "arch": "sparc"
+ },
  "sparc/e2fsck-static": {
   "sha256": "8f9905cecd01933319f7c4be215dcab8ece8d34f2c3f2142cba529f1217ecbe7",
   "size": 561986,
   "url": "https://archive.debian.org/debian/pool/main/e/e2fsprogs/e2fsck-static_1.42.5-1.1+deb7u1_sparc.deb",
   "deb": "e2fsck-static_1.42.5-1.1+deb7u1_sparc.deb",
+  "release": "wheezy",
+  "arch": "sparc"
+ },
+ "sparc/fgetty": {
+  "sha256": "0d958c30f5ebaa0805fb19852f5ccdd25d6dcf6819e13e1ff31ae9db7105024a",
+  "size": 24344,
+  "url": "https://archive.debian.org/debian/pool/main/f/fgetty/fgetty_0.6-5_sparc.deb",
+  "deb": "fgetty_0.6-5_sparc.deb",
+  "release": "wheezy",
+  "arch": "sparc"
+ },
+ "sparc/integrit": {
+  "sha256": "25f5971d0e158ff78e1c2b12ce71775f49bfd34c0ee5d4c7b3e2b630774bd786",
+  "size": 122466,
+  "url": "https://archive.debian.org/debian/pool/main/i/integrit/integrit_4.1-1_sparc.deb",
+  "deb": "integrit_4.1-1_sparc.deb",
   "release": "wheezy",
   "arch": "sparc"
  },
@@ -167,11 +319,43 @@
   "release": "wheezy",
   "arch": "sparc"
  },
+ "sparc/minit": {
+  "sha256": "046e4e9d0dc3b16f9cb3c28b6b88698ed58035c72c721c82befaa741ddff67ba",
+  "size": 34792,
+  "url": "https://archive.debian.org/debian/pool/main/m/minit/minit_0.10-5_sparc.deb",
+  "deb": "minit_0.10-5_sparc.deb",
+  "release": "wheezy",
+  "arch": "sparc"
+ },
+ "sparc/ngetty": {
+  "sha256": "23bcf2d536529fd246652bdc88ebd65240b99b51f9b0e10fa8181738be07abcd",
+  "size": 22218,
+  "url": "https://archive.debian.org/debian/pool/main/n/ngetty/ngetty_1.0-1_sparc.deb",
+  "deb": "ngetty_1.0-1_sparc.deb",
+  "release": "wheezy",
+  "arch": "sparc"
+ },
+ "sparc/runit": {
+  "sha256": "689c3161e3af60652dff08bfabaebdf53ad1f3ff62d52ee69e532d75b2d3af3f",
+  "size": 122948,
+  "url": "https://archive.debian.org/debian/pool/main/r/runit/runit_2.1.1-6.2_sparc.deb",
+  "deb": "runit_2.1.1-6.2_sparc.deb",
+  "release": "wheezy",
+  "arch": "sparc"
+ },
  "sparc/sash": {
   "sha256": "74e50556547ede87b209b78c32c59dcd58a1278d06dd66796904b1d5a918521a",
   "size": 380152,
   "url": "https://archive.debian.org/debian/pool/main/s/sash/sash_3.7-12_sparc.deb",
   "deb": "sash_3.7-12_sparc.deb",
+  "release": "wheezy",
+  "arch": "sparc"
+ },
+ "sparc/tsocks": {
+  "sha256": "70909abd7559c275dcb8c55720dc98b809b515ccfb1298271fe3adf09c5084f9",
+  "size": 302404,
+  "url": "https://archive.debian.org/debian/pool/main/t/tsocks/tsocks_1.8beta5-9.2_sparc.deb",
+  "deb": "tsocks_1.8beta5-9.2_sparc.deb",
   "release": "wheezy",
   "arch": "sparc"
  },

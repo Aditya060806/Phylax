@@ -1,0 +1,50 @@
+verify_manifest_week5: data/manifest.csv against data/manifest.week4.bak.csv and the week-4 manifest at git 7f02106
+[ok] git show 7f02106:data/manifest.csv
+[ok] same CSV header in all three manifests
+[ok] 516 malicious rows now (516)
+[ok] malicious rows byte-identical (and in the same order) to data/manifest.week4.bak.csv
+[ok] malicious rows byte-identical to git 7f02106
+
+against data/manifest.week4.bak.csv: 77 rows removed, 79 added, 0 changed
+[ok] every kept row byte-identical to data/manifest.week4.bak.csv
+[ok] removed rows are exactly the 77 benign upx-selfpacked rows under samples/benign/upx/
+[ok] no upx-selfpacked row is left (77 in data/manifest.week4.bak.csv)
+[ok] added rows are benign with source in upx-mirror
+  added per source: upx-mirror 79
+
+against git 7f02106: 77 rows removed, 196 added, 0 changed
+[ok] every kept row byte-identical to git 7f02106
+[ok] removed rows are exactly the 77 benign upx-selfpacked rows under samples/benign/upx/
+[ok] no upx-selfpacked row is left (77 in git 7f02106)
+[ok] added rows are benign with source in zig-musl-opensource, debian-static, prebuilt-static, debian-ports-static, upx-mirror
+  added per source: debian-ports-static 42, debian-static 28, prebuilt-static 12, upx-mirror 79, zig-musl-opensource 35
+[ok] no duplicate sha256 in data/manifest.csv
+[ok] every manifest file present with its sha256 (1121 files)
+
+rows per source (week 4 -> snapshot -> now):
+  benign    debian-ports-static       0 ->   42 ->   42
+  benign    debian-ports-unstable    16 ->   16 ->   16
+  benign    debian-static            35 ->   63 ->   63
+  benign    debian-wheezy             8 ->    8 ->    8
+  benign    openwrt-23.05.5         308 ->  308 ->  308
+  benign    prebuilt-static           0 ->   12 ->   12
+  benign    upx-mirror                0 ->    0 ->   79
+  benign    upx-selfpacked           77 ->   77 ->    0
+  benign    zig-musl-opensource      28 ->   63 ->   63
+  benign    zig-musl-selfbuilt       14 ->   14 ->   14
+  malicious malwarebazaar           516 ->  516 ->  516
+  total                            1002 -> 1119 -> 1121
+
+rows per chip now (benign / malicious; week-4 benign in brackets):
+  arm        77 /   73   (66)
+  mips       80 /   42   (66)
+  mipsel     80 /   85   (66)
+  ppc        74 /   58   (66)
+  x86        74 /   62   (66)
+  x86_64     77 /   77   (66)
+  aarch64    72 /   47   (66)
+  sh4        17 /   25   (8)
+  m68k       17 /   25   (8)
+  sparc      37 /   22   (8)
+
+RESULT: all checks passed

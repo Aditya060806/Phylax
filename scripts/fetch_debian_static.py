@@ -9,6 +9,13 @@ Sources (official Debian archives; older releases for chips Debian dropped):
   buster (10):   mips (32-bit big-endian)          - archive.debian.org
   jessie (8):    powerpc (32-bit)                  - archive.debian.org
 Every .deb is checked against the SHA256 in the release's package index.
+
+Every chip gets the same package list: a package that is missing from any
+chip's release, fails its SHA256 check there, or has no statically linked
+program there is skipped on every chip and the reason is printed.
+A program file already in the corpus is never overwritten with different
+bytes (that happens only if a release's index moved to a newer build).
+
 Archives are parsed in memory; only statically linked ELF files are written,
 under names we choose. Nothing is executed. Run with: python -I scripts/fetch_debian_static.py
 """
@@ -37,8 +44,9 @@ MIRRORS = {
     "mips":    ("https://archive.debian.org/debian", "buster",   "mips"),
     "ppc":     ("https://archive.debian.org/debian", "jessie",   "powerpc"),
 }
-PACKAGES = ["busybox-static", "sash", "zsh-static", "mksh"]
-MAX_TOTAL = 60 * 1024 * 1024
+PACKAGES = ["busybox-static", "sash", "zsh-static", "mksh",
+            "bash-static", "e2fsck-static", "cdebootstrap-static", "chkrootkit", "zutils"]
+MAX_TOTAL = 100 * 1024 * 1024
 MAX_MEMBER = 20 * 1024 * 1024
 
 
@@ -112,36 +120,72 @@ def main() -> int:
     ap.add_argument("--out", default="samples/benign/debian")
     ap.add_argument("--downloads", default=".downloads/debian")
     args = ap.parse_args()
-    total = files = 0
+
+    # 1. Which packages every chip's release has.
+    metas = {}
     for chip, (base, rel, arch) in MIRRORS.items():
         idx = index(base, rel, arch)
-        out = Path(args.out) / chip
+        metas[chip] = {pkg: idx[pkg] for pkg in PACKAGES if pkg in idx}
+    keep = []
+    for pkg in PACKAGES:
+        missing = [f"{c} ({MIRRORS[c][1]}/{MIRRORS[c][2]})" for c in MIRRORS if pkg not in metas[c]]
+        if missing:
+            print(f"  skipped {pkg} on every chip: not in the index for {', '.join(missing)}")
+        else:
+            keep.append(pkg)
+    need = sum(int(metas[c][pkg].get("Size", 0)) for c in MIRRORS for pkg in keep)
+    if need > MAX_TOTAL:
+        print(f"Stopping: {need / 1e6:.1f} MB of packages would exceed the {MAX_TOTAL / 1e6:.0f} MB cap.")
+        return 1
+
+    # 2. Download, verify, and list each package's static programs (nothing written yet).
+    debs, progs, mismatches = {}, {}, 0
+    for chip, (base, rel, arch) in MIRRORS.items():
         dl = Path(args.downloads) / f"{rel}-{arch}"
-        out.mkdir(parents=True, exist_ok=True)
         dl.mkdir(parents=True, exist_ok=True)
-        got = []
-        for pkg in PACKAGES:
-            meta = idx.get(pkg)
-            if meta is None:
-                print(f"  {chip}: {pkg} not in {rel}/{arch}")
-                continue
-            size = int(meta.get("Size", 0))
-            if total + size > MAX_TOTAL:
-                print("Stopping: the 60 MB cap would be exceeded.")
-                break
+        for pkg in keep:
+            meta = metas[chip][pkg]
             local = dl / Path(meta["Filename"]).name
             blob = local.read_bytes() if local.exists() else get(f"{base}/{meta['Filename']}")
             if hashlib.sha256(blob).hexdigest() != meta.get("SHA256", ""):
                 print(f"  SHA256 MISMATCH {chip}/{pkg}: discarded")
+                mismatches += 1
                 continue
             local.write_bytes(blob)
+            debs[chip, pkg] = local
+            progs[chip, pkg] = {name for name, _ in static_elves(blob)}
+    uniform = []
+    for pkg in keep:
+        lacking = [c for c in MIRRORS if not progs.get((c, pkg))]
+        if lacking:
+            print(f"  skipped {pkg} on every chip: no verified static program for {', '.join(lacking)}")
+        else:
+            uniform.append(pkg)
+
+    # 3. Write the programs of the packages every chip has.
+    total = files = 0
+    for chip, (base, rel, arch) in MIRRORS.items():
+        out = Path(args.out) / chip
+        out.mkdir(parents=True, exist_ok=True)
+        got = []
+        for pkg in uniform:
+            blob = debs[chip, pkg].read_bytes()
             total += len(blob)
-            for name, b in static_elves(blob):
-                (out / f"{pkg}__{name}").write_bytes(b)
+            # A package can hold several static builds under one file name (mksh
+            # ships one per C library); the last one in the archive is the one kept.
+            for name, b in dict(static_elves(blob)).items():
+                dst = out / f"{pkg}__{name}"
+                if not dst.exists():
+                    dst.write_bytes(b)
+                elif dst.read_bytes() != b:
+                    print(f"  kept the existing {chip}/{dst.name}: it differs from the copy in "
+                          f"{debs[chip, pkg].name}, so it came from an earlier index")
                 files += 1
                 got.append(f"{pkg}:{name}")
         print(f"{chip:8s} {rel}/{arch:8s} static programs: {', '.join(got) or 'none'}")
-    print(f"\nTotal: {total / 1e6:.1f} MB downloaded, {files} static ELF files under {args.out}")
+    print(f"\nPackages on every chip: {', '.join(uniform)}")
+    print(f"Total: {total / 1e6:.1f} MB of packages, {files} static ELF files under {args.out}, "
+          f"{mismatches} SHA256 mismatches")
     return 0
 
 

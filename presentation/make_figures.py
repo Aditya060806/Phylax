@@ -124,6 +124,12 @@ def _err(vals, lo, hi):
     return np.clip(np.vstack([v - lo, hi - v]), 0, None)
 
 
+def span(vals) -> str:
+    """'17' when every value is the same, else '17-37' (for 'N clean programs per chip')."""
+    vals = sorted(set(vals))
+    return str(vals[0]) if len(vals) == 1 else f"{vals[0]}-{vals[-1]}"
+
+
 def grouped_bars(ax, labels, phy, raw, i_val, i_lo, i_hi, fmt, value_size=15, width=0.38):
     """Two bars per group (PHYLAX, raw bytes) with CI whiskers; value printed above each whisker."""
     x = np.arange(len(labels))
@@ -180,7 +186,7 @@ def fig_dashboard(r, rows, corp):
         ra = [n["raw"][0] for n in nv]
         big = f"{min(pa):.2f}" if min(pa) == max(pa) else f"{min(pa):.2f}-{max(pa):.2f}"
         tiles.append(("Never-trained chips: AUROC", big,
-                      f"vs raw {min(ra):.2f}-{max(ra):.2f}  ·  {min(n['benign'] for n in nv)} clean files each", PHY))
+                      f"vs raw {min(ra):.2f}-{max(ra):.2f}  ·  {span(n['benign'] for n in nv)} clean files each", PHY))
     tiles.append(("Leak check: shuffled labels", f"{rl['phy'][3]:.3f}", "AUROC at chance (0.5): no leak", "#2563EB"))
     w, gap = 0.212, 0.019
     for i, (head, big, sub, colour) in enumerate(tiles):
@@ -258,8 +264,11 @@ def fig_all_tests(rows):
     ax.set_ylabel("Malware caught at 1% false alarms")
     ax.tick_params(axis="x", labelsize=14)
     ax.legend(loc="upper right", frameon=False)
-    finish(fig, "03_detection_all_tests.png", "Malware caught in every test",
-           "Shuffled labels should score about 0. Static-only is the one test where raw bytes do better.")
+    behind = [r["table"] for r in rows if r["key"] != "random-labels" and r["raw"][0] > r["phy"][0]]
+    sub = "Shuffled labels should score about 0. " + (
+        f"Raw bytes catch more on: {', '.join(behind)}." if behind
+        else "PHYLAX catches more malware than raw bytes in every other test.")
+    finish(fig, "03_detection_all_tests.png", "Malware caught in every test", sub)
 
 
 def fig_auroc(rows):
@@ -301,8 +310,8 @@ def fig_never_seen(r):
     ax.legend(loc="upper center", frameon=False, ncols=2, bbox_to_anchor=(0.5, 1.08))
     finish(fig, "05_never_seen_chips.png", "Chips the model never trained on",
            "Trained only on the 7 core chips, then tested on each chip's own malware and clean programs.",
-           "Small samples: 8 clean programs per chip.  Error bars = 95% bootstrap confidence intervals.  "
-           "Source: reports/eval.md")
+           f"Small samples: {span(n['benign'] for n in nv)} clean programs per chip.  "
+           "Error bars = 95% bootstrap confidence intervals.  Source: reports/eval.md")
 
 
 def fig_calibration(r):

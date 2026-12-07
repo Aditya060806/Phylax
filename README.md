@@ -84,7 +84,7 @@ $env:MB_AUTH_KEY = "<your key>"
 | 2 | manifest + cached features, OpenWrt benign corpus (322 programs, 7 chips), MIPS16/Thumb, chip-blindness probe | done; see `reports/week2_findings.md` |
 | 3 | static benign corpus (385 programs), linkage probe, mode-switch fix, code-free strings | done; see `reports/week3_findings.md` |
 | 3+ | manifest fields (family, packed, endian, collected, approval_ref), UPX detection + header repair, instruction-mode check | done; see `reports/week3_findings.md` |
-| 4–5 | LightGBM + calibration, evaluation harness (9 tests), malware pipeline (query → select → fetch → import) | done; first real results (516 MalwareBazaar rows, 486 clean programs) in `reports/week4_results.md`, full numbers in `reports/eval.md` |
+| 4–5 | LightGBM + calibration, evaluation harness (9 tests), malware pipeline (query → select → fetch → import), clean-corpus rework | done; first real results (516 MalwareBazaar rows, 486 clean programs) in `reports/week4_results.md`; week 5 re-run with 605 clean programs (117 new static, UPX twins matching the malware's packing recipes) and reasons that quote strings in `reports/week5_results.md`; full numbers in `reports/eval.md` |
 | 6–7 | FastAPI + web UI (Scan, Rosetta, Proof, Safety) | |
 | 8 | Pico verdict light (USB serial), demo rehearsal | |
 

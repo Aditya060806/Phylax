@@ -15,6 +15,7 @@ It never runs, spawns or shells out (the no-run scan in tests/test_pipeline.py).
 from __future__ import annotations
 
 import dataclasses
+import json
 import warnings
 from collections import Counter
 from datetime import date, timedelta
@@ -31,8 +32,14 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import MaxAbsScaler
 
 from . import dataset
-from .features import FeatureConfig
+from .features import FeatureConfig, strings_consts
+from .ingest import ingest
+from .lift import lift_sample
 from .model import ChipLeakPruner, PhylaxDetector, block_slices
+
+ROOT = Path(__file__).resolve().parents[1]  # manifest paths are relative to the repo root
+# Optional corpus token per string bucket, written by scripts/build_reason_vocab.py.
+REASON_VOCAB = ROOT / ".cache" / "vocab" / dataset.FEATURE_VERSION / "string_tokens.json"
 
 LEAD = ["sys", "str_dense", "str_tokens"]  # the chip-neutral lead blocks
 SELF_TEST_SOURCE = "__SELF_TEST__"
@@ -752,9 +759,48 @@ def _examples(Xp_pruned, y, chips, groups, all_rows, chosen_cols, keep_idx, cfg,
     pos = sorted((i for i in range(len(all_rows)) if y[i] == 1), key=lambda i: -scores[i])[:2]
     neg = sorted((i for i in range(len(all_rows)) if y[i] == 0), key=lambda i: scores[i])[:2]
     out = []
+    vocab = _vocab_labels(cfg)
     for i in pos + neg:
-        out.append((all_rows[i], float(scores[i]), det.reasons(Xp_pruned[i:i + 1], k=5)))
+        labels = _string_labels(all_rows[i], cfg)
+        if vocab:  # the file's own tokens win; the corpus vocab only names what they leave unnamed
+            labels = {**vocab, **(labels or {})}
+        out.append((all_rows[i], float(scores[i]), det.reasons(Xp_pruned[i:i + 1], k=5, col_labels=labels)))
     return out
+
+
+def _string_labels(row, cfg, n_tokens: int = 2):
+    """{PHYLAX column -> phrase} naming each string-token column by the file's
+    own most frequent token(s) in that bucket. Reads and lifts the file only
+    (never runs it). None when the file cannot be read or lifted (synthetic
+    self-test rows have fake paths), so reasons fall back to generic text."""
+    try:
+        sample = ingest(ROOT / row.path)
+        lifted = lift_sample(sample)
+        buckets = strings_consts.tokens_by_bucket(sample, lifted, cfg.string_dim)
+    except Exception:
+        return None
+    start = block_slices(cfg)["str_tokens"].start
+    labels = {}
+    for b, counts in buckets.items():
+        toks = [t for t, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:n_tokens]]
+        quoted = " or ".join(f'"{t}"' for t in toks)
+        labels[start + b] = f"an embedded string such as {quoted}"
+    return labels
+
+
+def _vocab_labels(cfg) -> dict[int, str]:
+    """{PHYLAX column -> phrase} from the corpus vocab (REASON_VOCAB), used only
+    for string-token columns the scored file's own strings cannot name. Empty
+    when the vocab is absent, unreadable or built for another string_dim."""
+    try:
+        vocab = json.loads(REASON_VOCAB.read_text(encoding="utf-8"))
+        if vocab.get("string_dim") != cfg.string_dim:
+            return {}
+        start = block_slices(cfg)["str_tokens"].start
+        return {start + int(b): f'a recurring embedded-string pattern (across the corpus, most often "{tok}")'
+                for b, (tok, _) in vocab["buckets"].items()}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
 
 
 # ----------------------------------------------------------------- report

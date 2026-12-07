@@ -1,4 +1,8 @@
+import json
+import re
 import struct
+from collections import Counter
+from pathlib import Path
 
 import pytest
 
@@ -100,28 +104,75 @@ def test_mips16_symbols_agree_with_window_modes():
     assert c["sym_disagree"] / (c["sym_agree"] + c["sym_disagree"]) < 0.02
 
 
-def test_real_upx_files_detect_repair_and_match(bins):
-    """Clean programs packed by real UPX (scripts/pack_benign.py): detected, and a
-    tampered copy is detected and repaired back to the untampered file."""
+def test_real_upx_files_detect_repair_and_match():
+    """Clean twins packed by real UPX releases (scripts/pack_benign.py) mirror the
+    packed malware, so they are plain or tampered. Each is detected as the packer
+    its malware original is detected as. A twin whose magic was replaced or whose
+    p_info was zeroed, but that keeps its PackHeader, repairs back to a detectable
+    UPX. A plain twin tampered in memory the way IoT malware does (every magic
+    replaced, p_info sizes zeroed) repairs back to its own header values."""
     files = sorted((ROOT / "samples/benign/upx").rglob("*__upx"))
     if not files:
-        pytest.skip("no UPX-packed benign files (run scripts/pack_benign.py)")
-    for p in files[::7]:
-        raw = p.read_bytes()
+        pytest.skip("no UPX-packed clean twins (run scripts/pack_benign.py)")
+    twins = json.loads((ROOT / "samples/benign/upx/recipes.json").read_text(encoding="utf-8"))
+    assert sorted(ROOT / t["file"] for t in twins) == files
+    kinds = Counter()
+    for t in twins:
+        raw = (ROOT / t["file"]).read_bytes()
+        name = Path(t["file"]).name
         info = packing.detect(raw)
-        assert info.packer == "upx" and info.l_info is not None, p.name
-        big = raw[5] == 2
+        assert info.packer == t["intended_packer"] and info.l_info is not None, name
+        e = ">" if raw[5] == 2 else "<"
+        if info.packer == "upx-tampered":
+            if info.pack_header is None:  # PackHeader gone, as in the malware: not repairable
+                kinds["no PackHeader"] += 1
+                continue
+            fixed = packing.repair_upx(raw, info)
+            assert packing.detect(fixed).packer == "upx", name
+            assert fixed[info.l_info + 4: info.l_info + 8] == b"UPX!", name
+            kinds["tampered, repaired"] += 1
+            continue
         bad = bytearray(raw.replace(b"UPX!", b"\x0b\xad\xf0\x0d"))
-        orig_sizes = struct.unpack_from((">" if big else "<") + "II", raw, info.l_info + 16)
-        struct.pack_into((">" if big else "<") + "II", bad, info.l_info + 16, 0, 0)
+        orig_sizes = struct.unpack_from(e + "II", raw, info.l_info + 16)
+        struct.pack_into(e + "II", bad, info.l_info + 16, 0, 0)
         tinfo = packing.detect(bytes(bad))
-        assert tinfo.packer == "upx-tampered", p.name
+        assert tinfo.packer == "upx-tampered", name
         fixed = packing.repair_upx(bytes(bad), tinfo)
-        size, block = struct.unpack_from((">" if big else "<") + "II", fixed, info.l_info + 16)
+        size, block = struct.unpack_from(e + "II", fixed, info.l_info + 16)
         # the file size is restored exactly; the block size may come back larger,
-        # which `upx -d` accepts (every round trip in reports/upx_roundtrip.md is exact)
-        assert size == orig_sizes[0] and block >= orig_sizes[1]
-        assert fixed[info.l_info + 4: info.l_info + 8] == b"UPX!"
+        # which `upx -d` accepts
+        assert size == orig_sizes[0] and block >= orig_sizes[1], name
+        assert fixed[info.l_info + 4: info.l_info + 8] == b"UPX!", name
+        kinds["plain, tampered in memory and repaired"] += 1
+    assert kinds["tampered, repaired"] and kinds["plain, tampered in memory and repaired"], kinds
+
+
+def test_packed_clean_matches_malware_recipes():
+    """No packed clean file carries UPX 5.31's strings, and every "$Id" version,
+    l_info magic and banner state seen on packed clean files is also seen on
+    packed malware (scripts/pack_benign.py copies the malware's UPX recipes)."""
+    rows = [r for r in dataset.read_manifest(ROOT / "data/manifest.csv")
+            if r.packed in ("upx", "upx-tampered") and (ROOT / r.path).exists()]
+    clean = [ROOT / r.path for r in rows if r.label == "benign"]
+    mal = [ROOT / r.path for r in rows if r.label == "malicious"]
+    if not clean or not mal:
+        pytest.skip("packed clean or packed malware files not present")
+
+    def shows(p):
+        raw = p.read_bytes()
+        m = re.search(rb"\$Id: UPX (\d+\.\d+)", raw)
+        info = packing.detect(raw)
+        return raw, (m.group(1) if m else None, info.magic, b"This file is packed with the UPX executable packer" in raw)
+
+    seen_clean = set()
+    for p in clean:
+        raw, props = shows(p)
+        assert b"$Id: UPX 5.31" not in raw and b"1996-2026" not in raw, p.name
+        seen_clean.add(props)
+    seen_mal = {shows(p)[1] for p in mal}
+    for i, what in enumerate(("$Id versions", "magic values", "banner states")):
+        extra = {s[i] for s in seen_clean} - {s[i] for s in seen_mal}
+        assert not extra, f"{what} on packed clean files only: {extra}"
 
 
 def test_tlsh_distance_and_clusters():
