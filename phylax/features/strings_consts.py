@@ -10,8 +10,9 @@ from __future__ import annotations
 import bisect
 import math
 import re
+from collections import Counter
 
-from .hashing import hashed_tf
+from .hashing import h, hashed_tf
 
 _STR = re.compile(rb"[\x20-\x7e]{4,}")
 _TOKEN = re.compile(r"[a-z0-9_/.\-]{3,}")
@@ -84,3 +85,21 @@ def extract(raw: bytes, dim: int, exclude: set[str] | frozenset = frozenset(),
     ]
     toks = (t for s in ss for t in _TOKEN.findall(s.lower()))
     return dense, hashed_tf(toks, dim, prefix="s:")
+
+
+def tokens_by_bucket(sample, lifted, dim: int, prefix: str = "s:") -> dict[int, Counter]:
+    """Read-only inverse of the string-token hash for one file: which of the
+    file's own tokens land in each bucket, with their counts.
+
+    Reproduces exactly the strings and tokens features.extract() hashes (symbol
+    names excluded, lifted code ranges skipped), so a reported string#<bucket>
+    column can be named by the real text behind it. Changes no feature."""
+    from . import code_file_ranges  # deferred: the package imports this module
+
+    symbols = {s.name for s in sample.binary.symbols if s.name}
+    ss = strings(sample.raw, exclude=symbols, code_ranges=code_file_ranges(sample, lifted))
+    out: dict[int, Counter] = {}
+    for s in ss:
+        for t in _TOKEN.findall(s.lower()):
+            out.setdefault(h(prefix + t, dim), Counter())[t] += 1
+    return out

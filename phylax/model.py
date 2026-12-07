@@ -281,8 +281,12 @@ class PhylaxDetector:
         """P(malicious) in [0, 1] for every row of X."""
         return self.calibrated_.predict_proba(self._transform(X))[:, self.pos_idx_]
 
-    def reasons(self, x, k: int = 5) -> list[str]:
-        """Top-k plain-English drivers of the verdict for a single row x."""
+    def reasons(self, x, k: int = 5, col_labels: dict[int, str] | None = None) -> list[str]:
+        """Top-k plain-English drivers of the verdict for a single row x.
+
+        `col_labels` optionally maps an original PHYLAX column index to a phrase
+        naming the real text behind a hashed string-token column (taken from the
+        scored file's own strings); other columns keep the generic description."""
         Xt = self._transform(x)
         dense = Xt.toarray() if sparse.issparse(Xt) else np.asarray(Xt)
         contrib = self.model_.booster_.predict(dense, pred_contrib=True)[0][:-1]  # drop the bias term
@@ -291,5 +295,10 @@ class PhylaxDetector:
         for j in top:
             orig_i = int(self.orig_index_[j])
             verb = "raises" if contrib[j] > 0 else "lowers"
-            out.append(f"{verb} suspicion: {describe_feature(feature_name(orig_i, self.cfg))}")
+            name = feature_name(orig_i, self.cfg)
+            if col_labels and name.startswith("string#") and orig_i in col_labels:
+                phrase = col_labels[orig_i]
+            else:
+                phrase = describe_feature(name)
+            out.append(f"{verb} suspicion: {phrase}")
         return out

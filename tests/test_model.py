@@ -98,3 +98,28 @@ def test_reasons_returns_five_nonempty_strings():
     out = det.reasons(Xs[0:1], k=5)
     assert len(out) == 5
     assert all(isinstance(s, str) and s.strip() for s in out)
+
+
+# (f) a string-token reason quotes the file's real string when labels are given
+def test_reasons_quote_real_string_with_col_labels():
+    from phylax.features import feature_name
+
+    cfg = FeatureConfig(pcode_dim=4, string_dim=4)
+    col = block_slices(cfg)["str_tokens"].start + 2
+    assert feature_name(col, cfg) == "string#2"
+    rng = np.random.default_rng(1)
+    n = 80
+    y = np.array([0, 1] * (n // 2))
+    chips = np.array(["arm", "mips"] * (n // 2))
+    groups = np.array([f"g{i % 5}" for i in range(n)])
+    X = np.zeros((n, phylax_dim(cfg)))
+    X[:, col] = np.where(y == 1, 0.5, 0.0) + rng.uniform(0.0, 0.01, n)  # the only signal
+    X[:, 0] = rng.uniform(0.0, 1.0, n)                                  # noise
+    det = PhylaxDetector(cfg=cfg, blocks=None, prune=False, n_estimators=50, max_depth=3)
+    det.fit(sparse.csr_matrix(X), y, chips, groups)
+    x = sparse.csr_matrix(X[1:2])  # a malicious row
+
+    labelled = det.reasons(x, k=1, col_labels={col: 'an embedded string such as "/bin/busybox"'})
+    assert labelled == ['raises suspicion: an embedded string such as "/bin/busybox"']
+    generic = det.reasons(x, k=1)
+    assert generic == ["raises suspicion: a recurring embedded-string pattern"]

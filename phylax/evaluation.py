@@ -31,8 +31,12 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import MaxAbsScaler
 
 from . import dataset
-from .features import FeatureConfig
+from .features import FeatureConfig, strings_consts
+from .ingest import ingest
+from .lift import lift_sample
 from .model import ChipLeakPruner, PhylaxDetector, block_slices
+
+ROOT = Path(__file__).resolve().parents[1]  # manifest paths are relative to the repo root
 
 LEAD = ["sys", "str_dense", "str_tokens"]  # the chip-neutral lead blocks
 SELF_TEST_SOURCE = "__SELF_TEST__"
@@ -753,8 +757,29 @@ def _examples(Xp_pruned, y, chips, groups, all_rows, chosen_cols, keep_idx, cfg,
     neg = sorted((i for i in range(len(all_rows)) if y[i] == 0), key=lambda i: scores[i])[:2]
     out = []
     for i in pos + neg:
-        out.append((all_rows[i], float(scores[i]), det.reasons(Xp_pruned[i:i + 1], k=5)))
+        labels = _string_labels(all_rows[i], cfg)
+        out.append((all_rows[i], float(scores[i]), det.reasons(Xp_pruned[i:i + 1], k=5, col_labels=labels)))
     return out
+
+
+def _string_labels(row, cfg, n_tokens: int = 2):
+    """{PHYLAX column -> phrase} naming each string-token column by the file's
+    own most frequent token(s) in that bucket. Reads and lifts the file only
+    (never runs it). None when the file cannot be read or lifted (synthetic
+    self-test rows have fake paths), so reasons fall back to generic text."""
+    try:
+        sample = ingest(ROOT / row.path)
+        lifted = lift_sample(sample)
+        buckets = strings_consts.tokens_by_bucket(sample, lifted, cfg.string_dim)
+    except Exception:
+        return None
+    start = block_slices(cfg)["str_tokens"].start
+    labels = {}
+    for b, counts in buckets.items():
+        toks = [t for t, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:n_tokens]]
+        quoted = " or ".join(f'"{t}"' for t in toks)
+        labels[start + b] = f"an embedded string such as {quoted}"
+    return labels
 
 
 # ----------------------------------------------------------------- report
