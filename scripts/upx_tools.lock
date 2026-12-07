@@ -1,0 +1,74 @@
+{
+ "3.91": {
+  "release": "v3.91",
+  "url": "https://github.com/upx/upx/releases/download/v3.91/upx391w.zip",
+  "zip_sha256": "d7d4817f46d2616c209c46fb8bce44e4bec93ab5adef5e4dfc93ee879527be1b",
+  "zip_size": 362972,
+  "member": "upx391w/upx.exe",
+  "exe_sha256": "0c3dc789d0a46493bd097526b920d913d930d96b1052cb331eec3ac560c89996",
+  "exe_size": 305152
+ },
+ "3.94": {
+  "release": "v3.94",
+  "url": "https://github.com/upx/upx/releases/download/v3.94/upx394w.zip",
+  "zip_sha256": "74308db1183436576d011bfcc3e7c99c836fb052de7b7eb0539026366453d6e8",
+  "zip_size": 420652,
+  "member": "upx394w/upx.exe",
+  "exe_sha256": "ce0cdaa2e2d12763c7c7b0decc483020786eb28f25904ed63c06512a83938b69",
+  "exe_size": 364544
+ },
+ "3.95": {
+  "release": "v3.95",
+  "url": "https://github.com/upx/upx/releases/download/v3.95/upx-3.95-win64.zip",
+  "zip_sha256": "5c076f87ba64d82f11513f4af0ceb07246a3540aa3c72ca3ffc2d53971fa56e3",
+  "zip_size": 462820,
+  "member": "upx-3.95-win64/upx.exe",
+  "exe_sha256": "3660fa3c1e91917e8388c85e222bf3973edebf89f5898b2908111c981481dd40",
+  "exe_size": 406528
+ },
+ "3.96": {
+  "release": "v3.96",
+  "url": "https://github.com/upx/upx/releases/download/v3.96/upx-3.96-win64.zip",
+  "zip_sha256": "a2655c66a547e2274474e54d7a373f1c28e96ded162c51b34651873691022184",
+  "zip_size": 468845,
+  "member": "upx-3.96-win64/upx.exe",
+  "exe_sha256": "24624a9d3786d7ba93575383edf694505453af59b39b0463260a75c6344d0ae7",
+  "exe_size": 412672
+ },
+ "4.22": {
+  "release": "v4.2.2",
+  "url": "https://github.com/upx/upx/releases/download/v4.2.2/upx-4.2.2-win64.zip",
+  "zip_sha256": "7c69b92ff2b7fb8122609312eb0a6695c9e4b88a6c784a86c92e3b7ef583281f",
+  "zip_size": 612329,
+  "member": "upx-4.2.2-win64/upx.exe",
+  "exe_sha256": "94d77389b86a248c0428ad196aa66eb93e5d2d97795ce96a35014c1f0febaabd",
+  "exe_size": 563712
+ },
+ "4.24": {
+  "release": "v4.2.4",
+  "url": "https://github.com/upx/upx/releases/download/v4.2.4/upx-4.2.4-win64.zip",
+  "zip_sha256": "22e9ef20e4c72aad85e32c71cbc9c086436c179456382aa75c0c24868456a671",
+  "zip_size": 613368,
+  "member": "upx-4.2.4-win64/upx.exe",
+  "exe_sha256": "b84ec2578a0a202aa84d3c41b4549dddb6dded096baa8d732b1c0cb0518c66f8",
+  "exe_size": 565760
+ },
+ "5.02": {
+  "release": "v5.0.2",
+  "url": "https://github.com/upx/upx/releases/download/v5.0.2/upx-5.0.2-win64.zip",
+  "zip_sha256": "1cff6d6ee01c404d4a1ae56003056bd4cfa28d0a5cea1d0950daaf872a4facc9",
+  "zip_size": 646178,
+  "member": "upx-5.0.2-win64/upx.exe",
+  "exe_sha256": "3638bfe45ee552b57dc8c5af39c5e0f317ff83748dbf6326a0cdcccb2fd52da4",
+  "exe_size": 599040
+ },
+ "5.31": {
+  "release": "v5.3.1",
+  "url": "https://github.com/upx/upx/releases/download/v5.3.1/upx-5.3.1-win64.zip",
+  "zip_sha256": "9ff51d1646153b33e8c595b02a4f042fe76be6e7f0abcb752918373ac1f9af04",
+  "zip_size": 692987,
+  "member": "upx-5.3.1-win64/upx.exe",
+  "exe_sha256": "ec61b675940c2dae13d1fbff06dfce064f189ec046eb80a2319812f0a13956cb",
+  "exe_size": 644608
+ }
+}
